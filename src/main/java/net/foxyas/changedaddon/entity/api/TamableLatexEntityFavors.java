@@ -2,7 +2,7 @@ package net.foxyas.changedaddon.entity.api;
 
 import net.foxyas.changedaddon.entity.ai.*;
 import net.foxyas.changedaddon.network.syncher.ChangedAddonEntityDataSerializers;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.TamableLatexEntity;
 import net.minecraft.network.syncher.EntityDataAccessor;

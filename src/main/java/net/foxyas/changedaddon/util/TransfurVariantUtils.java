@@ -1,8 +1,11 @@
 package net.foxyas.changedaddon.util;
 
+import net.foxyas.changedaddon.init.ChangedAddonAbilities;
+import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
+import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.ltxprogrammer.changed.init.ChangedAttributes;
 import net.ltxprogrammer.changed.init.ChangedEntities;
 import net.ltxprogrammer.changed.init.ChangedRegistry;
@@ -22,6 +25,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public class TransfurVariantUtils {
 
@@ -147,7 +151,12 @@ public class TransfurVariantUtils {
     }
 
     public static String getMiningStrengthOfVariant(TransfurVariant<?> variant, Player player) {
-        return variant == null ? "unknown" : variant.miningStrength.name().toLowerCase();
+        if (variant == null) return "unknown";
+
+        // 0.16 removed the static MiningStrength field; the closest equivalent is the
+        // mining-oriented abilities granted by the variant.
+        return hasDefaultAbility(variant, ChangedAbilities.AUTOTOOL.get())
+                || hasDefaultAbility(variant, ChangedAbilities.EXCAVATE.get()) ? "strong" : "normal";
     }
 
 //    public static int GetLegs(String stringvariant) {
@@ -175,7 +184,15 @@ public class TransfurVariantUtils {
 
 
     public static boolean CanClimb(TransfurVariant<?> variant) {
-        return variant != null && variant.canClimb;
+        // 0.16 exposes climbing through the WALL_CLIMB ability (or a variant-specific climb ability).
+        return hasDefaultAbility(variant, ChangedAbilities.WALL_CLIMB.get())
+                || hasDefaultAbility(variant, ChangedAddonAbilities.TOGGLE_CLIMB.get());
+    }
+
+    private static boolean hasDefaultAbility(TransfurVariant<?> variant, AbstractAbility<?> ability) {
+        return variant != null && variant.getDefaultAbilities().stream()
+                .map(Supplier::get)
+                .anyMatch(candidate -> candidate == ability);
     }
 
     public static float getJumpStrength(TransfurVariant<?> variant, Player player) {

@@ -624,7 +624,8 @@ public class ChangedAddonAdminCommand {
             var plannedCover = spreadingType.spreadState(
                     level,
                     pos,
-                    spreadingType.sourceCoverState()
+                    spreadingType.sourceCoverState(),
+                    1
             );
 
             var event = new SpreadingLatexType.CoveringBlockEvent(

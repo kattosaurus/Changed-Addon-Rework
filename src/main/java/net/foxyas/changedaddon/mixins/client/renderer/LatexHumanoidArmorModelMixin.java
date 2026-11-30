@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.NoSuchElementException;
+import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorModels;
 
 @Mixin(value = LatexHumanoidArmorModel.class, remap = false)
 public class LatexHumanoidArmorModelMixin {

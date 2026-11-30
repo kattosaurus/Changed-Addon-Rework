@@ -1,9 +1,18 @@
 package net.foxyas.changedaddon.datagen.ability_tree;
 
 import net.foxyas.changedaddon.ChangedAddonMod;
+import net.foxyas.changedaddon.init.ChangedAddonTransfurVariants;
+import net.ltxprogrammer.changed.data.RegistryElementPredicate;
+import net.ltxprogrammer.changed.datagen.ability.AbilityTreeDataProvider;
+import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.List;
 
 public class AbilityTreeProviderImpl extends AbilityTreeProvider {
+    public static final String DEFAULT_ABILITIES = "/default_abilities";
 
     public AbilityTreeProviderImpl(PackOutput output) {
         super(output, ChangedAddonMod.MODID);
@@ -11,33 +20,17 @@ public class AbilityTreeProviderImpl extends AbilityTreeProvider {
 
     @Override
     protected void addTrees() {
-//        addTree(Changed.modResource("feline"), List.of(RegistryElementPredicate.forTag(ChangedRegistry.TRANSFUR_VARIANT.get(),
-//                Changed.modResource("feline_light"))))
-//                .withNode(Changed.modResource("root"), new AbilityTree.Node(
-//                        AbilityTree.ROOT_NAME,             // parent
-//                        List.of(),                         // occludes
-//                        "ability.changed.root",            // titleId
-//                        "ability.changed.root.desc",       // descriptionId
-//                        0,                                 // price
-//                        0,                                 // group discount
-//                        List.of(),                         // acquiredEffects
-//                        List.of()                          // missingEffects
-//                ))
-//                .withNode(Changed.modResource("claws"), new AbilityTree.Node(
-//                        AbilityTree.ROOT_NAME,
-//                        List.of(),
-//                        "ability.changed.claws",
-//                        "ability.changed.claws.desc",
-//                        5,
-//                        0,
-//                        List.of(new AttributeModifierNodeEffect(
-//                                        new StandingOnCondition(List.of(RegistryElementPredicate.forID(ForgeRegistries.BLOCKS, ForgeRegistries.BLOCKS.getKey(Blocks.GRASS_BLOCK)))),
-//                                        ForgeMod.SWIM_SPEED.get(), 1
-//                                ),
-//                                new AttributeModifierNodeEffect(TrueCondition.INSTANCE, Attributes.ATTACK_DAMAGE, 0.5)
-//                        )
-//                        ,
-//                        List.of()
-//                ));
+        for (RegistryObject<TransfurVariant<?>> variant : ChangedAddonTransfurVariants.REGISTRY.getEntries()) {
+            ResourceLocation variantId = variant.getId();
+            ResourceLocation treeLoc = treeLocation(variantId);
+
+            addTree(treeLoc, new AbilityTreeBuilder(List.of(
+                    RegistryElementPredicate.forID(registry, variantId)
+            )).hidden(true));
+        }
+    }
+
+    public static ResourceLocation treeLocation(ResourceLocation variantId) {
+        return variantId.withPath(variantId.getPath() + DEFAULT_ABILITIES);
     }
 }

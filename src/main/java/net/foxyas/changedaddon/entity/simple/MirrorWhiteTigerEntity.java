@@ -30,7 +30,6 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class MirrorWhiteTigerEntity extends ChangedEntity implements PowderSnowWalkable, GenderedEntity {
 
     //private static final Set<ResourceLocation> SPAWN_BIOMES = Set.of(ResourceLocation.parse("taiga")/*, ResourceLocation.parse("icy") */);

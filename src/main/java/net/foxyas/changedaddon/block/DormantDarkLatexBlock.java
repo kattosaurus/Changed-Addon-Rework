@@ -23,7 +23,8 @@ public class DormantDarkLatexBlock extends AbstractLatexBlock {
                 .strength(1.0F, 4.0F), ChangedLatexTypes.DARK_LATEX, ChangedItems.DARK_LATEX_GOO);
     }
 
-    public @NotNull LatexCoverState getLatexCoverState(BlockState blockState, BlockPos blockPos) {
+    @Override
+    public @NotNull LatexCoverState getLatexCoverState(BlockState blockState) {
         return ChangedLatexTypes.NONE.get().sourceCoverState();
     }
 

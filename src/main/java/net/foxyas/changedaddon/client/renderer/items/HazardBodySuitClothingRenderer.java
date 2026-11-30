@@ -53,6 +53,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorModels;
 
 @SuppressWarnings("ALL")
 public class HazardBodySuitClothingRenderer implements AccessoryRenderer, TransitionalAccessory, PlayerModelVisibilityModifier {
@@ -312,7 +313,7 @@ public class HazardBodySuitClothingRenderer implements AccessoryRenderer, Transi
                         continue;
                     }
 
-                    LatexHumanoidArmorModel model = (LatexHumanoidArmorModel) layer.modelPicker.getModelSetForSlot(changedEntity, slot).get(ArmorModel.CLOTHING_INNER);
+                    LatexHumanoidArmorModel model = (LatexHumanoidArmorModel) layer.modelPicker.getModelSetForSlot(changedEntity, slot).get(ArmorModels.CLOTHING_INNER);
                     AdvancedHumanoidModel other = advancedHumanoidRenderer.getModel(changedEntity);
                     model.getAnimator(changedEntity).copyProperties(other.getAnimator(changedEntity));
                     model.prepareMobModel(changedEntity, limbSwing, limbSwingAmount, partialTicks);

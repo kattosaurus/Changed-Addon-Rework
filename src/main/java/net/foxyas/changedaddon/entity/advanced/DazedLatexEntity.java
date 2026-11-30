@@ -37,7 +37,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class DazedLatexEntity extends AbstractDazedEntity {
 
     public DazedLatexEntity(EntityType<DazedLatexEntity> type, Level world) {
@@ -56,7 +55,7 @@ public class DazedLatexEntity extends AbstractDazedEntity {
                 SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 
-    private static boolean canSpawnNear(EntityType<DazedLatexEntity> entityType, ServerLevelAccessor world, MobSpawnType reason, BlockPos pos, RandomSource random) {
+    static boolean canSpawnNear(EntityType<DazedLatexEntity> entityType, ServerLevelAccessor world, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (world.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
         }

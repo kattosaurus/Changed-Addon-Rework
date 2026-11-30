@@ -8,6 +8,7 @@ import net.ltxprogrammer.changed.entity.latex.LatexType;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.init.ChangedRegistry;
+import net.ltxprogrammer.changed.init.ChangedVariantFeatures;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -77,7 +78,7 @@ public class DynamicTransfurPredicate {
         }
 
         if (this.flying) {
-            rawMatch = rawMatch && variant.canGlide;
+            rawMatch = rawMatch && instance.hasFeature(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE.get());
         }
         if (this.swimming) {
             rawMatch = rawMatch && variant.getBreatheMode().canBreatheWater();

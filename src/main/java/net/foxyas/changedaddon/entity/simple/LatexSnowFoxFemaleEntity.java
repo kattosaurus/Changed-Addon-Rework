@@ -24,7 +24,6 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class LatexSnowFoxFemaleEntity extends AbstractSnowFoxEntity {
 
     public LatexSnowFoxFemaleEntity(PlayMessages.SpawnEntity ignoredPacket, Level world) {

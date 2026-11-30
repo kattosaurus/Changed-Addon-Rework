@@ -18,7 +18,7 @@ import net.foxyas.changedaddon.item.armor.DarkLatexCoatItem;
 import net.foxyas.changedaddon.util.ChangedEntityUtil;
 import net.foxyas.changedaddon.util.TagKeyUtil;
 import net.foxyas.changedaddon.variant.TransfurVariantInstanceExtensor;
-import net.ltxprogrammer.changed.ability.GrabEntityAbility;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.block.entity.CardboardBoxBlockEntity;
 import net.ltxprogrammer.changed.entity.*;
@@ -89,7 +89,7 @@ public abstract class ChangedEntityMixin extends Monster implements ChangedEntit
             boolean aquaticLike = transfurVariant.is(ChangedAddonTags.TransfurVariants.AQUATIC_LIKE);
             boolean fastSwimSpeed = this.getAttributeValue(ForgeMod.SWIM_SPEED.get()) > 1;
             boolean aquaticBreath = transfurVariant.breatheMode.canBreatheWater();
-            boolean aquaticAffinity = transfurVariant.breatheMode.hasAquaAffinity();
+            boolean aquaticAffinity = transfurVariant.breatheMode.canBreatheWater();
 
             return aquaticLike || fastSwimSpeed || aquaticBreath || aquaticAffinity;
         }
@@ -148,7 +148,10 @@ public abstract class ChangedEntityMixin extends Monster implements ChangedEntit
     public float flyAmount;
 
     @Shadow
-    public abstract boolean isFlying();
+    public static final int FLAG_IS_FLYING = 0;
+
+    @Shadow
+    public abstract boolean getChangedEntityFlag(int flag);
 
     @Override
     protected boolean shouldDespawnInPeaceful() {
@@ -337,7 +340,7 @@ public abstract class ChangedEntityMixin extends Monster implements ChangedEntit
             this.crouchAmount = 0.0F;
         }
 
-        if (this.isFlying()) {
+        if (this.getChangedEntityFlag(FLAG_IS_FLYING)) {
             this.flyAmount = Math.min(1.0F, this.flyAmount + 0.15F);
         } else {
             this.flyAmount = Math.max(0.0F, this.flyAmount - 0.15F);

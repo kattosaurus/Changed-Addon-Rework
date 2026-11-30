@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public interface ICrawlAndSwimAbleEntity {
 
     static boolean canEnterPose(ChangedEntity entity, Pose pose) {
-        return (entity.overridePose == null || entity.overridePose == pose) && entity.level.noCollision(entity, entity.getBoundingBoxForPose(pose).deflate(1.0E-7D));
+        return (entity.getPoseExtension() == null || entity.getPoseExtension().getUnderlyingPose() == pose) && entity.level.noCollision(entity, entity.getBoundingBoxForPose(pose).deflate(1.0E-7D));
     }
 
     @Nullable(value = "Should only be null in a IllegalState")

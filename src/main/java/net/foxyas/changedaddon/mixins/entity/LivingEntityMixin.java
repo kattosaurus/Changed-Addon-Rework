@@ -15,6 +15,7 @@ import net.foxyas.changedaddon.init.ChangedAddonAttributes;
 import net.foxyas.changedaddon.network.ChangedAddonVariables;
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
 import net.ltxprogrammer.changed.entity.SeatEntity;
+import net.ltxprogrammer.changed.init.ChangedVariantFeatures;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.ltxprogrammer.changed.util.EntityUtil;
 import net.minecraft.world.InteractionHand;
@@ -58,7 +59,9 @@ public abstract class LivingEntityMixin extends Entity implements IFallFlyAbleEn
         LivingEntity self = (LivingEntity) (Object) this;
         ProcessTransfur.ifPlayerTransfurred(EntityUtil.playerOrNull(self), (variant) -> {
             AbstractAbilityInstance instance = variant.getAbilityInstance(ChangedAddonAbilities.TOGGLE_CLIMB.get());
-            if (!variant.getParent().canClimb || !self.horizontalCollision) return;
+            if ((!variant.hasFeature(ChangedVariantFeatures.CLIMB_COBWEB.get())
+                    && !variant.hasAbility(ChangedAddonAbilities.TOGGLE_CLIMB.get()))
+                    || !self.horizontalCollision) return;
 
             if (!(instance instanceof ToggleClimbAbilityInstance abilityInstance)) return;
 

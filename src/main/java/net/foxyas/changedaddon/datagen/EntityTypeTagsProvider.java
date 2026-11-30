@@ -4,7 +4,9 @@ import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.extension.changed_synergy.ChangedSynergyTags;
 import net.foxyas.changedaddon.init.ChangedAddonEntities;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
+import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
+import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.ltxprogrammer.changed.init.ChangedEntities;
 import net.ltxprogrammer.changed.init.ChangedRegistry;
 import net.ltxprogrammer.changed.init.ChangedTags;
@@ -39,12 +41,33 @@ public class EntityTypeTagsProvider extends net.minecraft.data.tags.EntityTypeTa
         List<EntityType<?>> canGlideEntities = new ArrayList<>();
         Collection<TransfurVariant<?>> transfurVariants = ChangedRegistry.TRANSFUR_VARIANT.get().getValues();
         transfurVariants.forEach((transfurVariant) -> {
-            if (transfurVariant.canGlide) {
+            if (isGlideVariant(transfurVariant)) {
                 canGlideEntities.add(transfurVariant.getEntityType());
             }
         });
 
         return canGlideEntities.toArray(new EntityType[0]);
+    }
+
+    private static boolean isGlideVariant(TransfurVariant<?> variant) {
+        EntityType<?> type = variant.getEntityType();
+
+        // These variants used Builder.glide(), which is a no-op in 0.16; keep them in the tag.
+        if (type == LATEX_DRAGON_SNOW_LEOPARD_SHARK.get()
+                || type == LUMINARA_FLOWER_BEAST.get()
+                || type == DARK_LATEX_YUFENG_QUEEN.get()
+                || type == AVALI.get()
+                || type == AVALI_ZERGODMASTER.get()) {
+            return true;
+        }
+
+        // 0.16 grants flight through abilities/features instead of a static variant flag.
+        List<? extends AbstractAbility<?>> abilities = variant.getDefaultAbilities().stream()
+                .map(Supplier::get)
+                .toList();
+        return abilities.contains(ChangedAbilities.WING_FLAP.get())
+                || abilities.contains(ChangedAbilities.SKY_DIVE.get())
+                || abilities.contains(ChangedAbilities.GALE_FORCE_WINDS.get());
     }
 
     private static EntityType<?>[] getBeeEntities() {

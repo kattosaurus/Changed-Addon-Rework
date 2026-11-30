@@ -79,7 +79,7 @@ public interface LivingEntityDataExtensor {
             boolean aquaticLike = transfurVariant.getParent().is(ChangedAddonTags.TransfurVariants.AQUATIC_LIKE);
             boolean fastSwimSpeed = transfurVariant.getChangedEntity().getAttributeValue(ForgeMod.SWIM_SPEED.get()) > 1;
             boolean aquaticBreath = transfurVariant.getParent().breatheMode.canBreatheWater();
-            boolean aquaticAffinity = transfurVariant.getParent().breatheMode.hasAquaAffinity();
+            boolean aquaticAffinity = transfurVariant.getParent().breatheMode.canBreatheWater();
 
             return aquaticLike || fastSwimSpeed || aquaticBreath || aquaticAffinity;
         }
@@ -93,7 +93,7 @@ public interface LivingEntityDataExtensor {
             boolean aquaticLike = transfurVariant.getParent().is(ChangedAddonTags.TransfurVariants.AQUATIC_LIKE);
             boolean fastSwimSpeed = transfurVariant.getChangedEntity().getAttributeValue(ForgeMod.SWIM_SPEED.get()) > 1;
             boolean aquaticBreath = transfurVariant.getParent().breatheMode.canBreatheWater();
-            boolean aquaticAffinity = transfurVariant.getParent().breatheMode.hasAquaAffinity();
+            boolean aquaticAffinity = transfurVariant.getParent().breatheMode.canBreatheWater();
 
             return aquaticLike || fastSwimSpeed || aquaticBreath || aquaticAffinity;
         }

@@ -15,7 +15,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -32,10 +31,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Arrays;
 import java.util.function.Predicate;
 
-public abstract class AbstractTraderChangedEntityWithInventory extends AbstractTraderChangedEntity implements InventoryCarrier, MenuProvider, ItemHandlerHolder {
+public abstract class AbstractTraderChangedEntityWithInventory extends AbstractTraderChangedEntity implements MenuProvider, ItemHandlerHolder {
 
     // Fields
-    protected final SimpleContainer inventory;
+    protected final SimpleContainer traderInventory;
     protected final MenuProvider menuProvider = new MenuProvider() {
         @Override
         public @NotNull Component getDisplayName() {
@@ -52,8 +51,8 @@ public abstract class AbstractTraderChangedEntityWithInventory extends AbstractT
 
     public AbstractTraderChangedEntityWithInventory(EntityType<? extends AbstractTraderChangedEntityWithInventory> type, Level world, int slots) {
         super(type, world);
-        this.inventory = new SimpleContainer(slots);
-        combinedInv = new CombinedInvWrapper(new EntityArmorInvWrapper(this), new EntityHandsInvWrapper(this), new InvWrapper(inventory));
+        this.traderInventory = new SimpleContainer(slots);
+        combinedInv = new CombinedInvWrapper(new EntityArmorInvWrapper(this), new EntityHandsInvWrapper(this), new InvWrapper(traderInventory));
         calculateNextReset();
     }
 
@@ -88,7 +87,7 @@ public abstract class AbstractTraderChangedEntityWithInventory extends AbstractT
     protected void dropAllDeathLoot(@NotNull DamageSource pDamageSource) {
         super.dropAllDeathLoot(pDamageSource);
 
-        if (!inventory.isEmpty()) dropInventoryItems();
+        if (!traderInventory.isEmpty()) dropInventoryItems();
     }
 
     @Override
@@ -115,13 +114,13 @@ public abstract class AbstractTraderChangedEntityWithInventory extends AbstractT
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.put("Inventory", inventory.createTag());
+        tag.put("Inventory", traderInventory.createTag());
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.inventory.fromTag(tag.getList("Inventory", 10));
+        this.traderInventory.fromTag(tag.getList("Inventory", 10));
     }
 
     @Override
@@ -137,15 +136,10 @@ public abstract class AbstractTraderChangedEntityWithInventory extends AbstractT
     }
 
     @Override
-    public @NotNull SimpleContainer getInventory() {
-        return inventory;
-    }
-
-    @Override
     public @NotNull SlotAccess getSlot(int slot) {
         if (getEquipmentSlot(slot) == null) {
-            if (slot >= 0 && slot < this.inventory.getContainerSize()) {
-                return SlotAccess.forContainer(this.inventory, slot);
+            if (slot >= 0 && slot < this.traderInventory.getContainerSize()) {
+                return SlotAccess.forContainer(this.traderInventory, slot);
             }
         }
 
@@ -169,8 +163,8 @@ public abstract class AbstractTraderChangedEntityWithInventory extends AbstractT
 
     // Inventory management
     public boolean isInventoryFull() {
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            if (inventory.getItem(i).isEmpty()) {
+        for (int i = 0; i < traderInventory.getContainerSize(); i++) {
+            if (traderInventory.getItem(i).isEmpty()) {
                 return false;
             }
         }
@@ -178,8 +172,8 @@ public abstract class AbstractTraderChangedEntityWithInventory extends AbstractT
     }
 
     public boolean isInventoryAndHandsFull() {
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            if (inventory.getItem(i).isEmpty()) {
+        for (int i = 0; i < traderInventory.getContainerSize(); i++) {
+            if (traderInventory.getItem(i).isEmpty()) {
                 return false;
             }
         }
@@ -196,17 +190,17 @@ public abstract class AbstractTraderChangedEntityWithInventory extends AbstractT
 
     public NonNullList<ItemStack> getInventoryItems() {
         NonNullList<ItemStack> itemStacks = NonNullList.create();
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            itemStacks.add(inventory.getItem(i));
+        for (int i = 0; i < traderInventory.getContainerSize(); i++) {
+            itemStacks.add(traderInventory.getItem(i));
         }
         return itemStacks;
     }
 
     public void addToInventory(ItemStack stack) {
-        for (int i = 0; i < getInventory().getContainerSize(); i++) {
-            ItemStack slot = getInventory().getItem(i);
+        for (int i = 0; i < traderInventory.getContainerSize(); i++) {
+            ItemStack slot = traderInventory.getItem(i);
             if (slot.isEmpty()) {
-                getInventory().setItem(i, stack.copy());
+                traderInventory.setItem(i, stack.copy());
                 stack.setCount(0);
                 return;
             } else if (ItemStack.isSameItemSameTags(slot, stack)) {
@@ -233,8 +227,8 @@ public abstract class AbstractTraderChangedEntityWithInventory extends AbstractT
         Level level = this.level;
         if (level.isClientSide) return;
 
-        for (int i = 0; i < this.inventory.getContainerSize(); i++) {
-            ItemStack stack = this.inventory.getItem(i);
+        for (int i = 0; i < this.traderInventory.getContainerSize(); i++) {
+            ItemStack stack = this.traderInventory.getItem(i);
             if (!stack.isEmpty()) {
                 ItemEntity itemEntity = new ItemEntity(level, this.getX(), this.getY() + 0.5, this.getZ(), stack.copy());
                 itemEntity.setDeltaMovement(
@@ -243,9 +237,9 @@ public abstract class AbstractTraderChangedEntityWithInventory extends AbstractT
                         (random.nextDouble() - 0.5) * 0.2
                 );
                 level.addFreshEntity(itemEntity);
-                this.inventory.setItem(i, ItemStack.EMPTY);
+                this.traderInventory.setItem(i, ItemStack.EMPTY);
             }
         }
-        this.inventory.setChanged();
+        this.traderInventory.setChanged();
     }
 }

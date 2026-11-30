@@ -26,6 +26,11 @@ public class WhiteLatexCoverBlock extends LatexCoverBlock implements WhiteLatexT
     }
 
     @Override
+    public boolean allowTransport(@NotNull BlockState blockState) {
+        return false;
+    }
+
+    @Override
     public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hitResult) {
         if (LatexType.getEntityLatexType(player) == ChangedLatexTypes.WHITE_LATEX.get() && player.getItemInHand(player.getUsedItemHand()).isEmpty() && !WhiteLatexTransportInterface.isEntityInWhiteLatex(player)) {
             if (pos.distSqr(new BlockPos(player.getBlockX(), player.getBlockY(), player.getBlockZ())) > (double) 4.0F) {

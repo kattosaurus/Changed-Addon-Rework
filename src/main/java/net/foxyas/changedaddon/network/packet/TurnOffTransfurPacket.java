@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 
 public record TurnOffTransfurPacket(int type, int pressedMs) {
 

@@ -3,7 +3,6 @@ package net.foxyas.changedaddon.procedure;
 import net.foxyas.changedaddon.entity.advanced.LatexSnepFeralEntity;
 import net.foxyas.changedaddon.entity.defaults.tamable.AbstractCanTameSnepChangedEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
-import net.ltxprogrammer.changed.entity.TamableLatexEntity;
 import net.ltxprogrammer.changed.entity.beast.DarkLatexWolfPup;
 import net.ltxprogrammer.changed.entity.variant.EntityShape;
 import net.minecraft.sounds.SoundEvents;
@@ -36,25 +35,23 @@ public class EquipArmorInEntityProcedure {
                 return;
             }
 
-            if (changedEntity instanceof TamableLatexEntity tamableLatexEntity) {
-                if (tamableLatexEntity.getOwner() != event.getEntity()) {
-                    return;
+            if (changedEntity.getOwner() != event.getEntity()) {
+                return;
+            }
+            if (!event.getEntity().isShiftKeyDown()) {
+                return;
+            }
+            event.setCancellationResult(InteractionResult.PASS);
+            // Check if the item is an armor piece
+            if (itemStack.getItem() instanceof ArmorItem armorItem) {
+                // Proceed only on the server side
+                if (!event.getLevel().isClientSide()) {
+                    equipOrSwapArmor(event, changedEntity, itemStack, armorItem, event.getEntity(), event.getHand());
                 }
-                if (!event.getEntity().isShiftKeyDown()) {
-                    return;
-                }
-                event.setCancellationResult(InteractionResult.PASS);
-                // Check if the item is an armor piece
-                if (itemStack.getItem() instanceof ArmorItem armorItem) {
-                    // Proceed only on the server side
-                    if (!event.getLevel().isClientSide()) {
-                        equipOrSwapArmor(event, changedEntity, itemStack, armorItem, event.getEntity(), event.getHand());
-                    }
-                } else if (itemStack.isEmpty() && event.getHand() == InteractionHand.MAIN_HAND) {
-                    // Proceed only on the server side
-                    if (!event.getLevel().isClientSide()) {
-                        checkClickLocationAndUnequipArmor(event, changedEntity, event.getEntity(), event.getHand(), getLocationFromHit(event.getEntity()));
-                    }
+            } else if (itemStack.isEmpty() && event.getHand() == InteractionHand.MAIN_HAND) {
+                // Proceed only on the server side
+                if (!event.getLevel().isClientSide()) {
+                    checkClickLocationAndUnequipArmor(event, changedEntity, event.getEntity(), event.getHand(), getLocationFromHit(event.getEntity()));
                 }
             }
         }
@@ -62,7 +59,7 @@ public class EquipArmorInEntityProcedure {
 
     public static void equipOrSwapArmor(PlayerInteractEvent.EntityInteract event, ChangedEntity entity, ItemStack itemStack, ArmorItem armorItem, Player player, InteractionHand hand) {
         // Check if the entity is tamable and has an owner
-        if (entity instanceof TamableLatexEntity ChangedEntity && ChangedEntity.getOwner() != null && ChangedEntity.getOwner() == player) {
+        if (entity.getOwner() != null && entity.getOwner() == player) {
             EquipmentSlot armorSlot = armorItem.getEquipmentSlot(); // Determine the correct armor slot
             ItemStack currentArmor = entity.getItemBySlot(armorSlot); // Get the current armor in the slot
             // If the slot is already occupied and the item in the player's hand is a different armor piece

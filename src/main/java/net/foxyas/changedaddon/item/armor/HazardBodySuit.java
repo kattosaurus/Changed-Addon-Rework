@@ -399,28 +399,34 @@ public class HazardBodySuit extends ClothingItem implements AccessoryItemExtensi
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public @Nullable String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
+    protected ResourceLocation getClothingTexture(ItemStack stack, ClothingState clothingState, Entity entity, EquipmentSlot slot, @Nullable String type, boolean slim) {
         ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
         if (itemId == null) return null; // Shutup the warnings
 
         if (entity instanceof ChangedEntity changedEntity) {
             if (changedEntity instanceof LatexHuman latexHuman && latexHuman.getUnderlyingPlayer() instanceof AbstractClientPlayer abstractClientPlayer) {
-                return String.format("%s:textures/models/hazard_suit/%s_%s_%s.png", itemId.getNamespace(), itemId.getPath(), getHelmetState(stack), getPlayerModelStyle(abstractClientPlayer));
+                return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(),
+                        String.format("textures/models/hazard_suit/%s_%s_%s.png", itemId.getPath(), getHelmetState(stack), getPlayerModelStyle(abstractClientPlayer)));
             }
 
-            return String.format("%s:textures/models/hazard_suit/%s_%s_tf.png", itemId.getNamespace(), itemId.getPath(), getHelmetState(stack));
+            return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(),
+                    String.format("textures/models/hazard_suit/%s_%s_tf.png", itemId.getPath(), getHelmetState(stack)));
         }
         if (entity instanceof Player player) {
             TransfurVariantInstance<?> transfurVariant = ProcessTransfur.getPlayerTransfurVariant(player);
             if (transfurVariant != null && transfurVariant.isTransfurring()) {
-                return String.format("%s:textures/models/hazard_suit/%s_%s_tf.png", itemId.getNamespace(), itemId.getPath(), getHelmetState(stack));
+                return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(),
+                        String.format("textures/models/hazard_suit/%s_%s_tf.png", itemId.getPath(), getHelmetState(stack)));
             } else if (transfurVariant != null && ChangedAddonTransfurVariants.getHumanForms().contains(transfurVariant.getParent())) {
-                return String.format("%s:textures/models/hazard_suit/%s_%s_%s.png", itemId.getNamespace(), itemId.getPath(), getHelmetState(stack), getPlayerModelStyle(entity));
+                return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(),
+                        String.format("textures/models/hazard_suit/%s_%s_%s.png", itemId.getPath(), getHelmetState(stack), getPlayerModelStyle(entity)));
             } else if (transfurVariant != null) {
-                return String.format("%s:textures/models/hazard_suit/%s_%s_tf.png", itemId.getNamespace(), itemId.getPath(), getHelmetState(stack));
+                return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(),
+                        String.format("textures/models/hazard_suit/%s_%s_tf.png", itemId.getPath(), getHelmetState(stack)));
             }
         }
 
-        return String.format("%s:textures/models/hazard_suit/%s_%s_%s.png", itemId.getNamespace(), itemId.getPath(), getHelmetState(stack), getPlayerModelStyle(entity));
+        return ResourceLocation.fromNamespaceAndPath(itemId.getNamespace(),
+                String.format("textures/models/hazard_suit/%s_%s_%s.png", itemId.getPath(), getHelmetState(stack), getPlayerModelStyle(entity)));
     }
 }

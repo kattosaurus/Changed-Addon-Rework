@@ -2,6 +2,7 @@ package net.foxyas.changedaddon.client.model.animations;
 
 import net.foxyas.changedaddon.ability.WingFlapAbility;
 import net.foxyas.changedaddon.init.ChangedAddonAbilities;
+import net.ltxprogrammer.changed.ability.KeyReference;
 import net.ltxprogrammer.changed.client.renderer.animate.HumanoidAnimator;
 import net.ltxprogrammer.changed.client.renderer.animate.HumanoidAnimator.AnimateStage;
 import net.ltxprogrammer.changed.client.renderer.animate.wing.AbstractWingAnimatorV2;
@@ -46,51 +47,23 @@ public class DragonBigWingInitAnimator<T extends ChangedEntity, M extends Advanc
         float wingRootYAgeLerp = Mth.lerp(this.core.ageLerp, 0.174532F, 0.3490659F);
         float wingRootZAgeLerp = Mth.lerp(this.core.ageLerp, 0.174532F, 0.2617994F);
 
-        if (!entity.isFallFlying()) {
-            if (entity.isFlying()) {
-                this.rightWingRoot.z = //0.85f;
-                        Mth.lerp(
-                                this.core.flyAmount,
-                                this.rightWingRoot.z,
-                                0.85f
-                        );
-                this.leftWingRoot.z = //0.85f;
-                        Mth.lerp(
-                                this.core.flyAmount,
-                                this.leftWingRoot.z,
-                                0.85f
-                        );
-                this.leftWingRoot.y = //-4;
-                        Mth.lerp(
-                                this.core.flyAmount,
-                                this.leftWingRoot.y,
-                                -4
-                        );
-                this.rightWingRoot.y = //-4;
-                        Mth.lerp(
-                                this.core.flyAmount,
-                                this.rightWingRoot.y,
-                                -4
-                        );
-            } else {
-                if (entity.getPose() == Pose.CROUCHING) {
-                    this.rightWingRoot.z = 0f;
-                    this.leftWingRoot.z = 0f;
-                    this.leftWingRoot.y = -1.5f;
-                    this.rightWingRoot.y = -1.5f;
-                } else {
-                    this.rightWingRoot.z = -0.5f;
-                    this.leftWingRoot.z = -0.5f;
-                    this.leftWingRoot.y = -3.5f;
-                    this.rightWingRoot.y = -3.5f;
-                }
-            }
-
-        } else {
+        // ChangedEntity.isFlying() was renamed in Changed 0.16 and is no longer
+        // safe to call from another mod. core.flyAmount follows that same flag
+        // (0 when grounded, 1 when flying), so it can be used to blend the pose.
+        if (entity.isFallFlying()) {
             this.rightWingRoot.y = -4;
             this.leftWingRoot.y = -4;
             this.leftWingRoot.z = -0.5f;
             this.rightWingRoot.z = -0.5f;
+        } else {
+            boolean crouching = entity.getPose() == Pose.CROUCHING;
+            float restingZ = crouching ? 0f : -0.5f;
+            float restingY = crouching ? -1.5f : -3.5f;
+
+            this.rightWingRoot.z = Mth.lerp(this.core.flyAmount, restingZ, 0.85f);
+            this.leftWingRoot.z = Mth.lerp(this.core.flyAmount, restingZ, 0.85f);
+            this.leftWingRoot.y = Mth.lerp(this.core.flyAmount, restingY, -4f);
+            this.rightWingRoot.y = Mth.lerp(this.core.flyAmount, restingY, -4f);
         }
 
         this.leftWingRoot.x = 0;
@@ -120,7 +93,7 @@ public class DragonBigWingInitAnimator<T extends ChangedEntity, M extends Advanc
         if (entity.getUnderlyingPlayer() != null && ProcessTransfur.getPlayerTransfurVariant(entity.getUnderlyingPlayer()) != null) {
             TransfurVariantInstance<?> variantInstance = ProcessTransfur.getPlayerTransfurVariant(entity.getUnderlyingPlayer());
             if (variantInstance.hasAbility(ChangedAddonAbilities.WING_FLAP_ABILITY.get()) && variantInstance.getAbilityInstance(ChangedAddonAbilities.WING_FLAP_ABILITY.get()).canUse()
-                    && variantInstance.getSelectedAbility() instanceof WingFlapAbility.AbilityInstance WingFlapAbilityInstance) {
+                    && variantInstance.getSelectedAbilityInstance(KeyReference.ABILITY) instanceof WingFlapAbility.AbilityInstance WingFlapAbilityInstance) {
                 if (entity.getUnderlyingPlayer().getAbilities().flying) {
                     return;
                 }

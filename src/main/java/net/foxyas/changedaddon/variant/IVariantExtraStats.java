@@ -4,6 +4,7 @@ import net.foxyas.changedaddon.ability.api.GrabEntityAbilityExtensor.HugType;
 import net.foxyas.changedaddon.entity.customHandle.AttributesHandle;
 import net.foxyas.changedaddon.process.variantsExtraStats.diets.FoodDietEntry;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.init.ChangedVariantFeatures;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -25,9 +26,10 @@ public interface IVariantExtraStats {
 
     default FlyType getFlyType() {
         if (this instanceof ChangedEntity changedEntity) {
-            if (changedEntity.getSelfVariant() != null) {
-                var variant = changedEntity.getSelfVariant();
-                return variant.canGlide ? FlyType.BOTH : FlyType.NONE;
+            if (changedEntity.getSelfVariant() != null &&
+                    (changedEntity.hasFeature(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE.get()) ||
+                            changedEntity.hasFeature(ChangedVariantFeatures.FLIGHT.get()))) {
+                return FlyType.BOTH;
             }
         }
 

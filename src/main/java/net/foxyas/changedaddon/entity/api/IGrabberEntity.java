@@ -8,7 +8,7 @@ import net.foxyas.changedaddon.init.ChangedAddonDamageSources;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
 import net.foxyas.changedaddon.process.ProcessGrabbyEntities;
 import net.ltxprogrammer.changed.Changed;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.beast.AbstractDarkLatexEntity;
@@ -109,7 +109,7 @@ public interface IGrabberEntity {
     default GrabEntityAbilityInstance createGrabAbility(boolean isSafeByDefault) {
         GrabEntityAbilityInstance instance = null;
         if (this instanceof AbstractDarkLatexEntity abstractDarkLatexEntity) {
-            instance = abstractDarkLatexEntity.createGrabAbility();
+            instance = new GrabEntityAbilityInstance(ChangedAbilities.GRAB_ENTITY_ABILITY.get(), IAbstractChangedEntity.forEntity(abstractDarkLatexEntity));
         } else if (this instanceof IHasGrabAbility iHasGrabAbility) {
             instance = iHasGrabAbility.createGrabAbilityInstance(isSafeByDefault);
         } else if (this instanceof ChangedEntity changedEntity) {

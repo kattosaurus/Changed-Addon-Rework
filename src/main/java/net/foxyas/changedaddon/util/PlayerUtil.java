@@ -65,6 +65,8 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import static net.ltxprogrammer.changed.process.TransfurEvents.finalizeUntransfurPlayerEvent;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;
 
 public class PlayerUtil {
 
@@ -177,7 +179,7 @@ public class PlayerUtil {
                 var tf = e.getTransfurVariantInstance();
                 if (tf == null) return;
 
-                CompoundTag merged = tf.save();
+                CompoundTag merged = tf.saveForStorage();
                 merged.merge(data);
                 tf.load(merged);
                 tf.transfurProgressionO = progress;
@@ -242,7 +244,7 @@ public class PlayerUtil {
 
             player.setHealth(Math.min(player.getHealth(), player.getMaxHealth()));
             if (variant != null && !event.isRedundant() && !instance.isTemporaryFromSuit()) {
-                Changed.postModEvent(new ProcessTransfur.EntityVariantAssigned.ChangedVariant(player, variant, context));
+                Changed.postModEvent(new ProcessTransfur.EntityVariantAssigned.ChangedVariant(player, event.previousVariant, variant, context));
                 ChangedFunctionTags.ON_TRANSFUR.execute(ServerLifecycleHooks.getCurrentServer(), player);
             }
 

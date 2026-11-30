@@ -4,6 +4,8 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import net.ltxprogrammer.changed.data.AccessorySlotType;
 import net.ltxprogrammer.changed.init.ChangedAccessorySlots;
+import net.ltxprogrammer.changed.item.ClothingState;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,10 +42,10 @@ public class DyeableShortsItem extends DyeableClothingItem implements DyeableLea
     }
 
     @Override
-    public @Nullable String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
+    protected ResourceLocation getClothingTexture(ItemStack stack, ClothingState clothingState, Entity entity, EquipmentSlot slot, @Nullable String type, boolean slim) {
         if ("overlay".equals(type)) {
-            return "changed_addon:textures/models/armor/dyeable_shorts_layer_1_overlay.png"; // totalmente invisível
+            return ResourceLocation.fromNamespaceAndPath("changed_addon", "textures/models/armor/dyeable_shorts_layer_1_overlay.png"); // totalmente invisível
         }
-        return "changed_addon:textures/models/armor/dyeable_shorts_layer_1.png";
+        return ResourceLocation.fromNamespaceAndPath("changed_addon", "textures/models/armor/dyeable_shorts_layer_1.png");
     }
 }

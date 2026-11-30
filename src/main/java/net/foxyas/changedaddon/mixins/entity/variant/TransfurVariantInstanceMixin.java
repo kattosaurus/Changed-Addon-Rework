@@ -1,6 +1,5 @@
 package net.foxyas.changedaddon.mixins.entity.variant;
 
-import com.google.common.collect.ImmutableMap;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -15,18 +14,16 @@ import net.foxyas.changedaddon.variant.IVariantExtraStats;
 import net.foxyas.changedaddon.variant.TransfurVariantInstanceExtensor;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.KeyReference;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.init.ChangedAbilities;
-import net.ltxprogrammer.changed.init.ChangedRegistry;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.ltxprogrammer.changed.util.KeyStateTracker;
-import net.ltxprogrammer.changed.util.TagUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -38,7 +35,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.NotNull;
-import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -51,9 +47,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = TransfurVariantInstance.class, remap = false)
 public abstract class TransfurVariantInstanceMixin<T extends ChangedEntity> implements TransfurVariantInstanceExtensor {
 
-    @Shadow
-    @Final
-    public ImmutableMap<AbstractAbility<?>, AbstractAbilityInstance> abilityInstances;
     @Unique
     public int ticksSinceSecondAbilityActivity;
 
@@ -65,9 +58,6 @@ public abstract class TransfurVariantInstanceMixin<T extends ChangedEntity> impl
     @Unique
     @Deprecated
     public KeyStateTracker secondAbilityKey = new KeyStateTracker();
-    @Unique
-    @Deprecated
-    public AbstractAbility<?> secondSelectedAbility;
 
     @Shadow
     @Final
@@ -98,8 +88,17 @@ public abstract class TransfurVariantInstanceMixin<T extends ChangedEntity> impl
     @Shadow
     public abstract float getTransfurProgression(float partial);
 
+    @Shadow
+    public abstract AbstractAbility<?> getSelectedAbility(KeyReference slot);
 
-    @Inject(at = @At("HEAD"), method = "lambda$onBlockRightClick$13", cancellable = true)
+    @Shadow
+    public abstract AbstractAbilityInstance getSelectedAbilityInstance(KeyReference slot);
+
+    @Shadow
+    public abstract void setSelectedAbility(KeyReference slot, AbstractAbility<?> ability);
+
+
+    @Inject(at = @At("HEAD"), method = "lambda$onBlockRightClick$22", cancellable = true)
     private static void allowCuddleInteract(PlayerInteractEvent.RightClickBlock event, TransfurVariantInstance<?> variant, CallbackInfo ci) {
         Level level = event.getLevel();
         BlockPos pos = event.getPos();
@@ -136,24 +135,16 @@ public abstract class TransfurVariantInstanceMixin<T extends ChangedEntity> impl
     @Override
     @Deprecated
     public AbstractAbility<?> getSecondSelectedAbility() {
-        return secondSelectedAbility;
+        return this.getSelectedAbility(KeyReference.ABILITY_ALT);
     }
 
     @Override
     @Deprecated
     public void setSecondSelectedAbility(AbstractAbility<?> secondSelectedAbility) {
-        if (!abilityInstances.containsKey(secondSelectedAbility)) return;
+        if (secondSelectedAbility == null) return;
 
         this.resetTicksSinceSecondAbilityActivity();
-        AbstractAbilityInstance instance = this.abilityInstances.get(secondSelectedAbility);
-        if (instance == null) return;
-        if (instance.getUseType() == AbstractAbility.UseType.MENU) return;
-
-        if (this.secondSelectedAbility != secondSelectedAbility) {
-            instance.onSelected();
-        }
-
-        this.secondSelectedAbility = secondSelectedAbility;
+        this.setSelectedAbility(KeyReference.ABILITY_ALT, secondSelectedAbility);
     }
 
     @Override
@@ -171,23 +162,16 @@ public abstract class TransfurVariantInstanceMixin<T extends ChangedEntity> impl
     @Override
     @Deprecated
     public AbstractAbilityInstance getSecondSelectedAbilityInstance() {
-        return this.abilityInstances.get(this.secondSelectedAbility);
+        return this.getSelectedAbilityInstance(KeyReference.ABILITY_ALT);
     }
 
-    @Inject(method = "tickAbilities", at = @At(value = "FIELD",
-            target = "Lnet/ltxprogrammer/changed/entity/variant/TransfurVariantInstance;selectedAbility:Lnet/ltxprogrammer/changed/ability/AbstractAbility;",
-            ordinal = 0,
-            opcode = Opcodes.GETFIELD,
-            shift = At.Shift.BY)
-    )
+    @Inject(method = "tickAbilities", at = @At("TAIL"))
     private void changedAddon$onTickAbilities(CallbackInfo ci) {
         if (!ChangedAddonServerConfiguration.ALLOW_SECOND_ABILITY_USE.get()) return;
 
         if (this.isTemporaryFromSuit() || !this.shouldApplyAbilities()) return;
 
-        if (this.secondSelectedAbility == null) return;
-
-        AbstractAbilityInstance instance = this.abilityInstances.get(this.secondSelectedAbility);
+        AbstractAbilityInstance instance = this.getSecondSelectedAbilityInstance();
         if (instance == null) return;
 
         AbstractAbility.Controller controller = instance.getController();
@@ -200,32 +184,7 @@ public abstract class TransfurVariantInstanceMixin<T extends ChangedEntity> impl
         });
     }
 
-    @Inject(method = "saveAbilities", at = @At("TAIL"))
-    private void changedAddon$saveAbilities(CallbackInfoReturnable<CompoundTag> cir) {
-        if (!ChangedAddonServerConfiguration.ALLOW_SECOND_ABILITY_USE.get()) return;
-
-        CompoundTag returnValue = cir.getReturnValue();
-        if (returnValue == null) return;
-
-        ResourceLocation selectedKey = ChangedRegistry.ABILITY.get().getKey(this.secondSelectedAbility);
-        if (selectedKey != null) {
-            TagUtil.putResourceLocation(returnValue, "secondSelectedAbility", selectedKey);
-        }
-    }
-
-    @Inject(method = "loadAbilities", at = @At("TAIL"))
-    private void changedAddon$loadAbilities(CompoundTag tagAbilities, CallbackInfo ci) {
-        if (!ChangedAddonServerConfiguration.ALLOW_SECOND_ABILITY_USE.get()) return;
-
-        if (!tagAbilities.contains("secondSelectedAbility")) return;
-
-        AbstractAbility<?> savedSelected = ChangedRegistry.ABILITY.get().getValue(TagUtil.getResourceLocation(tagAbilities, "secondSelectedAbility"));
-        if (this.abilityInstances.containsKey(savedSelected)) {
-            this.secondSelectedAbility = savedSelected;
-        }
-    }
-
-    @Inject(method = "save", at = @At("RETURN"))
+    @Inject(method = "saveForStorage", at = @At("RETURN"))
     private void maySaveExtraData(CallbackInfoReturnable<CompoundTag> cir) {
         CompoundTag tag = cir.getReturnValue();
         if (this.getChangedEntity() instanceof IVariantExtraStats stats) stats.saveExtraData(tag);

@@ -26,7 +26,6 @@ import java.util.List;
 
 import static net.ltxprogrammer.changed.entity.HairStyle.BALD;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class LatexSnowFoxMaleEntity extends AbstractSnowFoxEntity {
 
     public LatexSnowFoxMaleEntity(PlayMessages.SpawnEntity ignoredPacket, Level world) {

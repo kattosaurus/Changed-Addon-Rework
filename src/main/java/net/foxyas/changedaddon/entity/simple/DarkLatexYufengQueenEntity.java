@@ -8,9 +8,9 @@ import net.foxyas.changedaddon.entity.api.*;
 import net.foxyas.changedaddon.init.ChangedAddonAbilities;
 import net.foxyas.changedaddon.init.ChangedAddonAttributes;
 import net.foxyas.changedaddon.variant.IVariantExtraStats;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
-import net.ltxprogrammer.changed.ability.SimpleAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.SimpleAbilityInstance;
 import net.ltxprogrammer.changed.entity.AttributePresets;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.TransfurCause;
@@ -279,7 +279,10 @@ public class DarkLatexYufengQueenEntity extends AbstractDarkLatexEntity implemen
 
     @Override
     public boolean isFlying() {
-        return super.isFlying();
+        // Changed 0.16 removed the AbstractDarkLatexEntity override that older
+        // builds linked against, so a super call resolves to a missing method at
+        // runtime. Read the same synced flag that ChangedEntity.isFlying() uses.
+        return getChangedEntityFlag(FLAG_IS_FLYING);
     }
 
     @Override

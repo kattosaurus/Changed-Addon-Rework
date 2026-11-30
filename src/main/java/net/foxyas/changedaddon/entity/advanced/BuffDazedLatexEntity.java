@@ -36,7 +36,6 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
 public class BuffDazedLatexEntity extends AbstractDazedEntity {
 
     public BuffDazedLatexEntity(EntityType<BuffDazedLatexEntity> type, Level world) {
@@ -125,7 +124,7 @@ public class BuffDazedLatexEntity extends AbstractDazedEntity {
                 );
     }
 
-    private static boolean canSpawnNear(EntityType<BuffDazedLatexEntity> entityType, ServerLevelAccessor world, MobSpawnType reason, BlockPos pos, RandomSource random) {
+    static boolean canSpawnNear(EntityType<BuffDazedLatexEntity> entityType, ServerLevelAccessor world, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (world.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
         }

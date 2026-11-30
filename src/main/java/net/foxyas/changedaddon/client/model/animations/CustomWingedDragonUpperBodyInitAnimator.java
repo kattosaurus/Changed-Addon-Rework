@@ -26,7 +26,9 @@ public class CustomWingedDragonUpperBodyInitAnimator<T extends ChangedEntity, M 
         this.rightArm.x = -this.core.torsoWidth;
         this.leftArm.z = 0.0F;
         this.leftArm.x = this.core.torsoWidth;
-        if (entity.isFlying() || entity.isFallFlying()) {
+        // core.flyAmount tracks Changed's flight flag without calling
+        // ChangedEntity.isFlying(), which no longer exists at runtime in 0.16.
+        if (this.core.flyAmount > 0.0F || entity.isFallFlying()) {
             float f = 1.0F;
             if (fallFlying) {
                 f = (float) entity.getDeltaMovement().lengthSqr();

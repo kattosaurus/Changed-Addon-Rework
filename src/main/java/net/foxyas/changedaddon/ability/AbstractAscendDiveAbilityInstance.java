@@ -78,7 +78,9 @@ public abstract class AbstractAscendDiveAbilityInstance extends AbstractAbilityI
         if (phase != Phase.NONE && started) {
             if (entity.getEntity().isSpectator()) {
                 return false;
-            } else if (entity.getChangedEntity().isFlying()) {
+            } else if (entity.getChangedEntity().getFlyAmount(1.0F) > 0.5F) {
+                // Changed 0.16 renamed ChangedEntity.isFlying(), so use the
+                // interpolated flight amount instead (1 while flying).
                 return false;
             } else if (entity.getEntity() instanceof Player player && player.getAbilities().flying) {
                 return false; // fail Safe

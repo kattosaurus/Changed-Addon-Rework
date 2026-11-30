@@ -8,6 +8,7 @@ import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.client.AbilityColors;
 import net.ltxprogrammer.changed.client.gui.AbstractRadialScreen;
 import net.ltxprogrammer.changed.init.ChangedSounds;
+import net.ltxprogrammer.changed.init.ChangedVariantFeatures;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -171,6 +172,20 @@ public class WingFlapAbility extends AbstractAbility<WingFlapAbility.AbilityInst
             super.readData(tag);
         }
 
+        private boolean canGlideVariant() {
+            if (this.entity.getSelfVariant() == null) return false;
+
+            // The old variant.canGlide flag is gone; 0.16 uses flight features instead.
+            // Keep entity-specific FlyType overrides (e.g. Avali) working as before.
+            if (this.entity.getChangedEntity() instanceof IVariantExtraStats extraStats
+                    && extraStats.getFlyType() != IVariantExtraStats.FlyType.NONE) {
+                return true;
+            }
+
+            return this.entity.hasFeature(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE.get())
+                    || this.entity.hasFeature(ChangedVariantFeatures.FLIGHT.get());
+        }
+
         @Override
         public boolean canUse() {
             if (this.entity.getChangedEntity() instanceof IVariantExtraStats extraStats) {
@@ -185,7 +200,7 @@ public class WingFlapAbility extends AbstractAbility<WingFlapAbility.AbilityInst
                 }
             }
 
-            return this.entity.getSelfVariant() != null && this.entity.getSelfVariant().canGlide;
+            return canGlideVariant();
         }
 
         @Override
@@ -202,7 +217,7 @@ public class WingFlapAbility extends AbstractAbility<WingFlapAbility.AbilityInst
                 }
             }
 
-            return this.entity.getSelfVariant() != null && this.entity.getSelfVariant().canGlide;
+            return canGlideVariant();
         }
 
         @Override

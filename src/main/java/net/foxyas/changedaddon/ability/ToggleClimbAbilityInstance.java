@@ -1,12 +1,17 @@
 package net.foxyas.changedaddon.ability;
 
 import net.foxyas.changedaddon.entity.api.ExtraConditions;
+import net.foxyas.changedaddon.init.ChangedAddonAbilities;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
+import net.ltxprogrammer.changed.init.ChangedAbilities;
+import net.ltxprogrammer.changed.init.ChangedVariantFeatures;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+
+import java.util.function.Supplier;
 
 
 public class ToggleClimbAbilityInstance extends AbstractAbilityInstance {
@@ -19,11 +24,23 @@ public class ToggleClimbAbilityInstance extends AbstractAbilityInstance {
 
     @Override
     public boolean canUse() {
-        TransfurVariant<?> transfurVariant = entity.getSelfVariant();
-        if (transfurVariant != null && transfurVariant.canClimb && entity.getEntity() instanceof ExtraConditions.Climb extraConditions) {
+        boolean canClimb = canClimbVariant();
+        if (canClimb && entity.getEntity() instanceof ExtraConditions.Climb extraConditions) {
             return extraConditions.canClimb();
         }
-        return transfurVariant != null && transfurVariant.canClimb;
+        return canClimb;
+    }
+
+    private boolean canClimbVariant() {
+        TransfurVariant<?> transfurVariant = entity.getSelfVariant();
+        if (transfurVariant == null) return false;
+
+        // 0.16 replaced the variant.canClimb flag with the CLIMB_COBWEB feature and abilities.
+        return entity.hasFeature(ChangedVariantFeatures.CLIMB_COBWEB.get())
+                || transfurVariant.getDefaultAbilities().stream()
+                .map(Supplier::get)
+                .anyMatch(ability -> ability == ChangedAbilities.WALL_CLIMB.get()
+                        || ability == ChangedAddonAbilities.TOGGLE_CLIMB.get());
     }
 
     @Override

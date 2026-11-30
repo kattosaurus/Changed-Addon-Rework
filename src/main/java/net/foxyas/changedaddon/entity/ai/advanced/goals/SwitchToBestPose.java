@@ -87,14 +87,14 @@ public class SwitchToBestPose extends Goal {
     }
 
     public static boolean canEntityEnterPose(ChangedEntity entity, Pose pose) {
-        return (entity.overridePose == null || entity.overridePose == pose) && entity.level.noCollision(entity, entity.getBoundingBoxForPose(pose).deflate(1.0E-7D));
+        return (entity.getPoseExtension() == null || entity.getPoseExtension().getUnderlyingPose() == pose) && entity.level.noCollision(entity, entity.getBoundingBoxForPose(pose).deflate(1.0E-7D));
     }
 
     public static boolean canEntityEnterPoseIn(ChangedEntity entity, Pose pose, Vec3 targetPosition) {
         AABB boxAtTarget = entity.getBoundingBoxForPose(pose).move(targetPosition.subtract(entity.position()));
         AABB checkAt = boxAtTarget.deflate(1.0E-7D);
 
-        return (entity.overridePose == null || entity.overridePose == pose) &&
+        return (entity.getPoseExtension() == null || entity.getPoseExtension().getUnderlyingPose() == pose) &&
                 entity.level.noCollision(entity, checkAt);
     }
 
