@@ -1,0 +1,29 @@
+{
+  "parent": {
+    "tree": "changed_addon:form_himalayan_crystal_gas_cat/female/default_abilities"
+  },
+  "acquiredEffects": [
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed_addon:claws",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed:toggle_night_vision",
+      "level": 0
+    }
+  ],
+  "descriptionId": "",
+  "flavorId": "",
+  "occludes": [],
+  "price": {
+    "experience": 0,
+    "groupDiscountExperience": 0,
+    "groupDiscountLevels": 0,
+    "items": [],
+    "levels": 0
+  },
+  "requirementsId": "",
+  "titleId": "ability.node.changed_addon.form_himalayan_crystal_gas_cat/female/default_abilities"
+}

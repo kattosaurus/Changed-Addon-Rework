@@ -1,0 +1,17 @@
+{
+  "parent": {
+    "tree": "changed_addon:form_latex_mongoose/default_abilities"
+  },
+  "descriptionId": "",
+  "flavorId": "",
+  "occludes": [],
+  "price": {
+    "experience": 0,
+    "groupDiscountExperience": 0,
+    "groupDiscountLevels": 0,
+    "items": [],
+    "levels": 0
+  },
+  "requirementsId": "",
+  "titleId": "ability.node.changed_addon.form_latex_mongoose/default_abilities"
+}

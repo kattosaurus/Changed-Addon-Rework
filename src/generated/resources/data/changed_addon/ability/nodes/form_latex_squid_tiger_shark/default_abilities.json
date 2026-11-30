@@ -1,0 +1,34 @@
+{
+  "parent": {
+    "tree": "changed_addon:form_latex_squid_tiger_shark/default_abilities"
+  },
+  "acquiredEffects": [
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed:switch_hands",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed:create_inkball",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed:summon_sharks",
+      "level": 0
+    }
+  ],
+  "descriptionId": "",
+  "flavorId": "",
+  "occludes": [],
+  "price": {
+    "experience": 0,
+    "groupDiscountExperience": 0,
+    "groupDiscountLevels": 0,
+    "items": [],
+    "levels": 0
+  },
+  "requirementsId": "",
+  "titleId": "ability.node.changed_addon.form_latex_squid_tiger_shark/default_abilities"
+}

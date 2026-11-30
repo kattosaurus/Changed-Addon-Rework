@@ -1,0 +1,11 @@
+{
+  "flavorCompletedId": "",
+  "flavorId": "",
+  "hidden": true,
+  "pointEvents": [],
+  "pointsPerLevel": 1,
+  "titleId": "ability.tree.changed_addon.form_lynx/default_abilities",
+  "variants": [
+    "changed_addon:form_lynx"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "parent": {
+    "tree": "changed_addon:form_latex_snep_feral_form/default_abilities"
+  },
+  "acquiredEffects": [
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed_addon:claws",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed_addon:leap",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed_addon:dodge",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed_addon:custom_interaction",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed_addon:turn_feral",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed:toggle_night_vision",
+      "level": 0
+    }
+  ],
+  "descriptionId": "",
+  "flavorId": "",
+  "occludes": [],
+  "price": {
+    "experience": 0,
+    "groupDiscountExperience": 0,
+    "groupDiscountLevels": 0,
+    "items": [],
+    "levels": 0
+  },
+  "requirementsId": "",
+  "titleId": "ability.node.changed_addon.form_latex_snep_feral_form/default_abilities"
+}

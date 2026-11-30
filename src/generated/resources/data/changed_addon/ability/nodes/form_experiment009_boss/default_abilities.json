@@ -1,0 +1,49 @@
+{
+  "parent": {
+    "tree": "changed_addon:form_experiment009_boss/default_abilities"
+  },
+  "acquiredEffects": [
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed_addon:thunderbolt",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed_addon:thunder_path",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed_addon:shock_wave",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed_addon:dodge",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed_addon:custom_interaction",
+      "level": 0
+    },
+    {
+      "type": "changed:unlock_active_ability",
+      "ability": "changed:toggle_night_vision",
+      "level": 0
+    }
+  ],
+  "descriptionId": "",
+  "flavorId": "",
+  "occludes": [],
+  "price": {
+    "experience": 0,
+    "groupDiscountExperience": 0,
+    "groupDiscountLevels": 0,
+    "items": [],
+    "levels": 0
+  },
+  "requirementsId": "",
+  "titleId": "ability.node.changed_addon.form_experiment009_boss/default_abilities"
+}
