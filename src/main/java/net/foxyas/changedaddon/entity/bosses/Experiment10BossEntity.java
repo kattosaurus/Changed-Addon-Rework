@@ -92,7 +92,7 @@ public class Experiment10BossEntity extends Experiment10Entity implements IExp10
 
     public void setDashing(boolean dashing) {
         if (dashing) {
-            this.setPoseExtension(PoseExtension.passthrough(Pose.SPIN_ATTACK));
+            this.setPoseExtension(ChangedAddonPoseExtensions.SPIN_ATTACK_PASSTHROUGH.get());
         } else {
             this.setPoseExtension(null);
         }
