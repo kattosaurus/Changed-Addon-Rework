@@ -43,7 +43,7 @@ public class BlockMixin {
                 return original.call(instance, pFallDistance, multiplier, damageSource);
             }
 
-            if (!luminaraFlowerBeast.isHyperAwakened() || luminaraFlowerBeast.isShiftKeyDown() || (luminaraFlowerBeast.isFlying() && luminaraFlowerBeast.isFallFlying())) {
+            if (!luminaraFlowerBeast.isHyperAwakened() || luminaraFlowerBeast.isShiftKeyDown() || (luminaraFlowerBeast.isActivelyFlying() && luminaraFlowerBeast.isFallFlying())) {
                 return original.call(instance, pFallDistance, multiplier, damageSource);
             }
 

@@ -31,6 +31,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -56,6 +57,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.List;
 import net.ltxprogrammer.changed.ability.KeyReference;
 
 @SuppressWarnings("AddedMixinMembersNamePattern")
@@ -79,6 +81,10 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
 
     @Shadow
     public KeyReference currentEscapeKey;
+
+    @Shadow
+    @Nullable
+    private RandomSource escapeKeyRandom;
 
     @Shadow
     public boolean attackDown;
@@ -563,6 +569,13 @@ public abstract class GrabEntityAbilityInstanceMixin extends AbstractAbilityInst
     ) {
         if (isAbleToEscape()) {
             original.call(instance);
+        }
+    }
+
+    @Inject(method = "getNextEscapeKey", at = @At("HEAD"))
+    private void changedAddon$initializeEscapeKeyRandom(CallbackInfoReturnable<KeyReference> cir) {
+        if (escapeKeyRandom == null) {
+            escapeKeyRandom = RandomSource.create();
         }
     }
 

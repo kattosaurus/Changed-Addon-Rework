@@ -494,6 +494,12 @@ public class LuminaraFlowerBeastEntity extends AbstractBasicOrganicChangedEntity
         return this.isAwakened() ? FlyType.BOTH : FlyType.NONE;
     }
 
+    public boolean isActivelyFlying() {
+        Player underlyingPlayer = this.getUnderlyingPlayer();
+        return this.getFlyAmount(1.0F) > 0.5F
+                || (underlyingPlayer != null && underlyingPlayer.getAbilities().flying);
+    }
+
     @Override
     public Color3 getTransfurColor(TransfurCause cause) {
         Color3 firstColor = Color3.getColor("#f5d4ef");
