@@ -12,7 +12,6 @@ import net.foxyas.changedaddon.init.ChangedAddonItems;
 import net.foxyas.changedaddon.init.ChangedAddonRecipeTypes;
 import net.foxyas.changedaddon.init.ChangedAddonTags;
 import net.foxyas.changedaddon.item.LaethinItem;
-import net.foxyas.changedaddon.util.ItemStackLoreUtil;
 import net.ltxprogrammer.changed.datagen.builders.InfuserRecipeBuilder;
 import net.ltxprogrammer.changed.init.ChangedBlocks;
 import net.ltxprogrammer.changed.init.ChangedItems;
@@ -21,8 +20,6 @@ import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +29,6 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.crafting.CompoundIngredient;
 import net.minecraftforge.common.crafting.ConditionalRecipe;
-import net.minecraftforge.common.crafting.PartialNBTIngredient;
 import net.minecraftforge.common.crafting.StrictNBTIngredient;
 import net.minecraftforge.common.crafting.conditions.ICondition;
 import net.minecraftforge.common.crafting.conditions.IConditionBuilder;
@@ -258,11 +254,6 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 )
                 .save(out);
 
-        ItemStack safeSyringeStack = new ItemStack(ChangedItems.LATEX_SYRINGE.get());
-        CompoundTag tag = safeSyringeStack.getOrCreateTag();
-        tag.putBoolean("safe", true);
-        ItemStackLoreUtil.addLore(safeSyringeStack, Component.literal("Purified Version. (Purifier)"));
-
         // EXP 10 Containment Vial
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, EXP_10_CONTAINMENT_VIAL.get())
                 .pattern("012")
@@ -274,7 +265,7 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 .define('3', GOO_CORE_FRAGMENT.get())
                 .define('4', Items.NETHER_STAR)
                 .define('5', Items.TOTEM_OF_UNDYING)
-                .define('6', PartialNBTIngredient.of(safeSyringeStack.getItem(), safeSyringeStack.getOrCreateTag()))
+                .define('6', ChangedItems.LATEX_SYRINGE.get())
                 .define('7', BIOMASS.get())
                 .define('8', LUMINARA_BLOOM_PETALS.get())
                 .unlockedBy(getHasName(EXP_10_LATEX_BASE.get()), has(EXP_10_LATEX_BASE.get()))
@@ -294,7 +285,7 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 .define('L', GOO_CORE_FRAGMENT.get())
                 .define('T', Items.TOTEM_OF_UNDYING)
                 .define('P', EXP_9_LATEX_BASE.get())
-                .define('U', PartialNBTIngredient.of(safeSyringeStack.getItem(), safeSyringeStack.getOrCreateTag()))
+                .define('U', ChangedItems.LATEX_SYRINGE.get())
                 .define('C', Items.COPPER_BLOCK)
                 .define('D', Items.IRON_BLOCK)
                 .unlockedBy(getHasName(EXP_9_LATEX_BASE.get()), has(EXP_9_LATEX_BASE.get()))
