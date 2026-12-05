@@ -218,7 +218,7 @@ public class EntityLoot extends EntityLootSubProvider {
                                 .setWeight(1)
                                 .setQuality(1)
                                 .apply(SetItemCountFunction.setCount(
-                                        ConstantValue.exactly(1.0F))))))
+                                        ConstantValue.exactly(1.0F)))))
 
                 // Pool 2: Red Latex Goo
                 .withPool(LootPool.lootPool()
