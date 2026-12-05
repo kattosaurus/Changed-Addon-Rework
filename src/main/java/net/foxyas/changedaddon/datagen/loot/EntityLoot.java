@@ -116,13 +116,11 @@ public class EntityLoot extends EntityLootSubProvider {
                         .setRolls(ConstantValue.exactly(1.0F))
                         .add(LootItem.lootTableItem(
                                         ChangedAddonItems.EXPERIMENT_009_DNA.get()
-                                )
-                                .when(LootItemKilledByPlayerCondition.killedByPlayer())
-                                .when(LootItemRandomChanceWithLootingCondition
-                                        .randomChanceAndLootingBoost(0.05f, 0.25f))
-                                .apply(LootingEnchantFunction.lootingMultiplier(
-                                        UniformGenerator.between(0.0F, 1.0F))))
+                                )))
 
+                // Pool 3: Blue Latex Goo
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
                         .add(LootItem.lootTableItem(
                                         ChangedAddonItems.BLUE_LATEX_GOO.get()
                                 )
@@ -132,7 +130,13 @@ public class EntityLoot extends EntityLootSubProvider {
                                 .apply(LootingEnchantFunction.lootingMultiplier(
                                         UniformGenerator.between(1f, 2f)))))
 
-                // Pool 3: Variable Drop Pool
+                // Pool 4: Latex Totem
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(
+                                ChangedAddonItems.TRANSFUR_TOTEM.get())))
+
+                // Pool 5: Variable Drop Pool
                 .withPool(LootPool.lootPool()
                         .setRolls(UniformGenerator.between(5f, 15f))
 
@@ -213,13 +217,8 @@ public class EntityLoot extends EntityLootSubProvider {
                                 )
                                 .setWeight(1)
                                 .setQuality(1)
-                                .when(LootItemKilledByPlayerCondition.killedByPlayer())
-                                .when(LootItemRandomChanceWithLootingCondition
-                                        .randomChanceAndLootingBoost(0.05f, 0.25f))
                                 .apply(SetItemCountFunction.setCount(
-                                        UniformGenerator.between(0f, 1.0F)))
-                                .apply(LootingEnchantFunction.lootingMultiplier(
-                                        UniformGenerator.between(0.0F, 1.0F)))))
+                                        ConstantValue.exactly(1.0F))))))
 
                 // Pool 2: Red Latex Goo
                 .withPool(LootPool.lootPool()
