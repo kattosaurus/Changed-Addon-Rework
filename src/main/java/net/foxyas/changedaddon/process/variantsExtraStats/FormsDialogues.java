@@ -61,9 +61,9 @@ public class FormsDialogues {
         } else if (PlayerVariant.getParent().is(ChangedAddonTransfurVariants.EXPERIMENT_009_BOSS.get())) {
             int randomSelector = player.level().getRandom().nextInt(100);
             if (randomSelector <= 4) {
-                player.displayClientMessage(Component.translatable("entity_dialogues.changed_addon.exp9.death.text1"), false);
+                player.displayClientMessage(Component.translatable("entity_dialogues.changed_addon.exp9.death.transfured.text1"), false);
             } else {
-                player.displayClientMessage(Component.translatable("entity_dialogues.changed_addon.exp9.death.text2"), false);
+                player.displayClientMessage(Component.translatable("entity_dialogues.changed_addon.exp9.death.transfured.text2"), false);
             }
         } else if (PlayerVariant.getParent().is(ChangedAddonTransfurVariants.EXP1_MALE.get())
                 || PlayerVariant.getParent().is(ChangedAddonTransfurVariants.EXP1_FEMALE.get())) {
@@ -99,9 +99,9 @@ public class FormsDialogues {
         } else if (PlayerVariant.getParent().is(ChangedAddonTransfurVariants.EXPERIMENT_009_BOSS.get())) {
             int randomSelector = player.level().getRandom().nextInt(10);
             if (randomSelector <= 4) {
-                player.displayClientMessage(Component.translatable("entity_dialogues.changed_addon.exp9.death.text1"), false);
+                player.displayClientMessage(Component.translatable("entity_dialogues.changed_addon.exp9.death.transfured.text1"), false);
             } else {
-                player.displayClientMessage(Component.translatable("entity_dialogues.changed_addon.exp9.death.text2"), false);
+                player.displayClientMessage(Component.translatable("entity_dialogues.changed_addon.exp9.death.transfured.text2"), false);
             }
         } else if (PlayerVariant.getParent().is(ChangedAddonTransfurVariants.EXP1_MALE.get())
                 || PlayerVariant.getParent().is(ChangedAddonTransfurVariants.EXP1_FEMALE.get())) {

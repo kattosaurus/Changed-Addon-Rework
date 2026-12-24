@@ -56,6 +56,7 @@ public class EntityTypeTagsProvider extends net.minecraft.data.tags.EntityTypeTa
         if (type == LATEX_DRAGON_SNOW_LEOPARD_SHARK.get()
                 || type == LUMINARA_FLOWER_BEAST.get()
                 || type == DARK_LATEX_YUFENG_QUEEN.get()
+                || type == PHOENIX_FOX_HYBRID.get()
                 || type == AVALI.get()
                 || type == AVALI_ZERGODMASTER.get()) {
             return true;

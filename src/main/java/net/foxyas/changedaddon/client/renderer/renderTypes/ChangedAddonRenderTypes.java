@@ -488,6 +488,28 @@ public final class ChangedAddonRenderTypes extends RenderType {
     });
 
     private static ShaderInstance DYNAMIC_GALAXY_SHADER;
+
+    public static final Function<ResourceLocation, RenderType> DYNAMIC_GALAXY_MIX = Util.memoize(texture -> {
+        return RenderType.create(
+                ChangedAddonMod.resourceLocString("dynamic_galaxy"),
+                DefaultVertexFormat.NEW_ENTITY, // <--- OBRIGATÓRIO PARA ENTIDADES (Contém Lightmap e Overlay)
+                VertexFormat.Mode.QUADS, 256, false, false,
+                RenderType.CompositeState.builder()
+                        .setShaderState(new ShaderStateShard(() -> DYNAMIC_GALAXY_SHADER))
+                        .setTextureState(RenderStateShard.MultiTextureStateShard.builder()
+                                .add(TheEndPortalRenderer.END_SKY_LOCATION, false, false)
+                                .add(TheEndPortalRenderer.END_PORTAL_LOCATION, false, false)
+                                .add(texture, false, false) // Sampler2: Sua textura de máscara (WING_GLOW_TEXTURE)
+                                .build())
+                        .setWriteMaskState(COLOR_WRITE)
+                        .setCullState(NO_CULL)
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setWriteMaskState(COLOR_DEPTH_WRITE)
+                        .setDepthTestState(EQUAL_DEPTH_TEST)
+                        .createCompositeState(false)
+        );
+    });
+
     public static final Function<ResourceLocation, RenderType> DYNAMIC_GALAXY = Util.memoize(texture -> {
         return RenderType.create(
                 ChangedAddonMod.resourceLocString("dynamic_galaxy"),
@@ -559,6 +581,10 @@ public final class ChangedAddonRenderTypes extends RenderType {
 
     public static RenderType dynamicEndPortal(ResourceLocation resourceLocation) {
         return DYNAMIC_END_PORTAL_TEXTURE.apply(resourceLocation);
+    }
+
+    public static RenderType dynamicGalaxyMix(ResourceLocation resourceLocation) {
+        return DYNAMIC_GALAXY_MIX.apply(resourceLocation);
     }
 
     public static RenderType dynamicGalaxy(ResourceLocation resourceLocation) {

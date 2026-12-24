@@ -65,6 +65,7 @@ public class ChangedAddonEntityRenderers {
         event.registerEntityRenderer(ChangedAddonEntities.BOREALIS_MALE.get(), BorealisMaleRenderer::new);
         event.registerEntityRenderer(ChangedAddonEntities.BOREALIS_FEMALE.get(), BorealisFemaleRenderer::new);
         event.registerEntityRenderer(ChangedAddonEntities.PINK_CYAN_SKUNK.get(), PinkCyanSkunkRenderer::new);
+        event.registerEntityRenderer(ChangedAddonEntities.PHOENIX_FOX_HYBRID.get(), PhoenixFoxHybridRenderer::new);
         event.registerEntityRenderer(ChangedAddonEntities.LATEX_WIND_CAT_MALE.get(), LatexWindCatMaleRenderer::new);
         event.registerEntityRenderer(ChangedAddonEntities.LATEX_WIND_CAT_FEMALE.get(), LatexWindCatFemaleRenderer::new);
         event.registerEntityRenderer(ChangedAddonEntities.LATEX_WHITE_SNOW_LEOPARD_MALE.get(), LatexWhiteSnowLeopardMaleRenderer::new);

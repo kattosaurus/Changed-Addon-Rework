@@ -1,6 +1,8 @@
 package net.foxyas.changedaddon.datagen;
 
 import net.foxyas.changedaddon.ChangedAddonMod;
+import net.minecraft.advancements.RequirementsStrategy;
+import net.foxyas.changedaddon.advancements.critereon.api.AlphaStatePredicate;
 import net.foxyas.changedaddon.advancements.critereon.*;
 import net.foxyas.changedaddon.advancements.critereon.api.DynamicTransfurPredicate;
 import net.foxyas.changedaddon.datagen.customData.AdvancementWriter;
@@ -423,10 +425,10 @@ public class AdvancementProvider extends ForgeAdvancementProvider {
                 .rewards(AdvancementRewards.Builder.experience(250))
                 .save(saver, ChangedAddonMod.resourceLoc("swim_regret"), existingFileHelper);
 
-        Advancement.Builder.advancement()
+        Advancement latexInsulator = Advancement.Builder.advancement()
                 .parent(root)
                 .display(
-                        ChangedAddonItems.SNEPSI.get(),
+                        ChangedAddonItems.LATEX_INSULATOR.get(),
                         Component.translatable("advancements.latex_insulator_advancement.title"),
                         Component.translatable("advancements.latex_insulator_advancement.descr"),
                         null,
@@ -437,6 +439,27 @@ public class AdvancementProvider extends ForgeAdvancementProvider {
                 )
                 .addCriterion("place", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(ChangedAddonBlocks.LATEX_INSULATOR.get()))
                 .save(saver, ChangedAddonMod.resourceLoc("latex_insulator"), existingFileHelper);
+
+        Advancement.Builder latexInsulatorDamage = Advancement.Builder.advancement()
+                .parent(latexInsulator)
+                .display(
+                        ChangedAddonItems.LATEX_INSULATOR.get(),
+                        Component.translatable("advancements.latex_insulator_damage.title"),
+                        Component.translatable("advancements.latex_insulator_damage.descr"),
+                        null,
+                        FrameType.CHALLENGE,
+                        true,
+                        true,
+                        true
+                );
+
+        DynamicTransfurPredicate latexPredicate = DynamicTransfurPredicate.builder()
+                .entityTypeTag(ChangedTags.EntityTypes.LATEX)
+                .build();
+
+        // The block itself counts the ten uses before it fires this trigger
+        latexInsulatorDamage.addCriterion("step_into", TouchLatexInsulatorTrigger.TriggerInstance.stepIntoSolvent(latexPredicate))
+                .save(saver, ChangedAddonMod.resourceLoc("latex_insulator_damage"), existingFileHelper);
 
         Advancement crystalAdventurer = Advancement.Builder.recipeAdvancement()
                 .parent(root)
@@ -1001,6 +1024,44 @@ public class AdvancementProvider extends ForgeAdvancementProvider {
         advancementWrite.write(cache, output, obtainAmmoniaId, obtainAmmonia);
         advancementWrite.write(cache, output, obtainCompressedAmmoniaId, obtainCompressedAmmonia);
         advancementWrite.write(cache, output, obtainAmmoniaParticlesId, obtainAmmoniaParticles);
+
+        ResourceLocation transfurIntoAlphaID = ChangedAddonMod.resourceLoc("transfur_alpha");
+        Advancement.Builder transfurIntoAlpha = Advancement.Builder.advancement()
+                .parent(ResourceLocation.parse("minecraft:changed/transfur"))
+                .display(ChangedAddonItems.ALPHA_SERUM_SYRINGE.get(),
+                        Component.translatable("advancements.transfur_alpha.title"),
+                        Component.translatable("advancements.transfur_alpha.descr"),
+                        null,
+                        FrameType.CHALLENGE,
+                        true,
+                        true,
+                        true)
+                // 1) any transfur
+                .addCriterion("transfurred", DynamicTransfurTrigger.TriggerInstance.transfurredInto(DynamicTransfurPredicate.IS_TRANSFURED_ANY))
+                // 2) into alpha
+                .addCriterion("into_alpha", AlphaStateTrigger.builder().state(new AlphaStatePredicate(MinMaxBounds.Doubles.ANY, true)).build())
+                .requirements(RequirementsStrategy.AND);
+
+        advancementWrite.write(cache, output, transfurIntoAlphaID, transfurIntoAlpha);
+
+        ResourceLocation tinyAlphaID = ChangedAddonMod.resourceLoc("tiny_alpha");
+        Advancement.Builder tinyAlpha = Advancement.Builder.advancement()
+                .parent(transfurIntoAlphaID)
+                .display(ChangedAddonItems.ALPHA_SERUM_SYRINGE.get(),
+                        Component.translatable("advancements.tiny_alpha.title"),
+                        Component.translatable("advancements.tiny_alpha.descr"),
+                        null,
+                        FrameType.CHALLENGE,
+                        true,   // show_toast
+                        true,   // announce_to_chat
+                        true)   // hidden
+                .addCriterion("tiny_alpha", AlphaStateTrigger.builder()
+                        .state(new AlphaStatePredicate(MinMaxBounds.Doubles.atMost(0.05), true))
+                        .build())
+                .rewards(AdvancementRewards.Builder.experience(300));
+
+        advancementWrite.write(cache, output, tinyAlphaID, tinyAlpha);
+
 
         return CompletableFuture.allOf(advancementWrite.completableFutureList.toArray(CompletableFuture[]::new));
     }

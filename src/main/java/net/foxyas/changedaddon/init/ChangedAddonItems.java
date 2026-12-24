@@ -243,6 +243,7 @@ public class ChangedAddonItems {
     public static final RegistryObject<SpawnEggItem> BOREALIS_MALE_SPAWN_EGG = registerSpawnEgg("borealis_male_spawn_egg", ChangedAddonEntities.BOREALIS_MALE, new Color(102, 130, 193).getRGB(), new Color(28, 42, 78).getRGB());
     public static final RegistryObject<SpawnEggItem> BOREALIS_FEMALE_SPAWN_EGG = registerSpawnEgg("borealis_female_spawn_egg", ChangedAddonEntities.BOREALIS_FEMALE, new Color(102, 130, 193).getRGB(), new Color(28, 42, 78).getRGB());
     public static final RegistryObject<SpawnEggItem> PINK_CYAN_SKUNK_SPAWN_EGG = registerSpawnEgg("pink_cyan_skunk_spawn_egg", ChangedAddonEntities.PINK_CYAN_SKUNK, new Color(219, 175, 226).getRGB(), new Color(175, 224, 221).getRGB());
+    public static final RegistryObject<SpawnEggItem> PHOENIX_FOX_HYBRID_SPAWN_EGG = registerSpawnEgg("phoenix_fox_hybrid_spawn_egg", ChangedAddonEntities.PHOENIX_FOX_HYBRID, 0x620f0f, 0xc94318);
     public static final RegistryObject<SpawnEggItem> LATEX_WIND_CAT_MALE_SPAWN_EGG = registerSpawnEgg("latex_wind_cat_male_spawn_egg", ChangedAddonEntities.LATEX_WIND_CAT_MALE, 0xdfe6ec, 0x87a5d4);
     public static final RegistryObject<SpawnEggItem> LATEX_WIND_CAT_FEMALE_SPAWN_EGG = registerSpawnEgg("latex_wind_cat_female_spawn_egg", ChangedAddonEntities.LATEX_WIND_CAT_FEMALE, 0xdfe6ec, 0x87a5d4);
     public static final RegistryObject<SpawnEggItem> LATEX_WHITE_SNOW_LEOPARD_MALE_SPAWN_EGG = registerSpawnEgg("latex_white_snow_leopard_male_spawn_egg", ChangedAddonEntities.LATEX_WHITE_SNOW_LEOPARD_MALE, 0xfbfcff, 0x7c7f88);

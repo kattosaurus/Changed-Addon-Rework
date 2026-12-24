@@ -95,6 +95,7 @@ public class ChangedAddonModels {
         event.registerLayerDefinition(BorealisFemaleModel.LAYER_LOCATION, BorealisFemaleModel::createBodyLayer);
         event.registerLayerDefinition(PrototypeModel.LAYER_LOCATION, PrototypeModel::createBodyLayer);
         event.registerLayerDefinition(PinkCyanSkunkModel.LAYER_LOCATION, PinkCyanSkunkModel::createBodyLayer);
+        event.registerLayerDefinition(PhoenixFoxHybridModel.LAYER_LOCATION, PhoenixFoxHybridModel::createBodyLayer);
         event.registerLayerDefinition(LatexWindCatMaleModel.LAYER_LOCATION, LatexWindCatMaleModel::createBodyLayer);
         event.registerLayerDefinition(LatexWindCatFemaleModel.LAYER_LOCATION, LatexWindCatFemaleModel::createBodyLayer);
         event.registerLayerDefinition(LatexWhiteSnowLeopardMaleModel.LAYER_LOCATION, LatexWhiteSnowLeopardMaleModel::createBodyLayer);

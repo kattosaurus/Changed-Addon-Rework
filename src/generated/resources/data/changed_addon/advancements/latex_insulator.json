@@ -21,7 +21,7 @@
     "frame": "goal",
     "hidden": true,
     "icon": {
-      "item": "changed_addon:snepsi"
+      "item": "changed_addon:latex_insulator"
     },
     "show_toast": true,
     "title": {

@@ -32,5 +32,9 @@ public class AbilityModelProvider extends net.foxyas.changedaddon.datagen.custom
     protected void registerModels() {
         basicAbility$(ChangedAddonAbilities.CRYSTAL_SHARD_BARRAGE.get(), "crystal_shard_barrage")
                 .texture("layer0", ChangedAddonMod.resourceLocString("abilities/crystal_shard_barrage/crystal_shard"));
+        basicAbility$(ChangedAddonAbilities.PYRO_ABILITY.get(), "pyro_ability")
+                .texture("layer0", ChangedAddonMod.resourceLocString("abilities/pyro_ability/pyro_ability"));
+        basicAbility$(ChangedAddonAbilities.TOGGLE_FIRE_ASPECT_ABILITY.get(), "toggle_fire_aspect")
+                .texture("layer0", ChangedAddonMod.resourceLocString("abilities/toggle_fire_aspect/toggle_fire_aspect"));
     }
 }

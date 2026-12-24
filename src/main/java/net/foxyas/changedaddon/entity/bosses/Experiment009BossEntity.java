@@ -8,8 +8,8 @@ import net.foxyas.changedaddon.ChangedAddonMod;
 import net.foxyas.changedaddon.ability.DodgeAbilityInstance;
 import net.foxyas.changedaddon.client.model.animations.parameters.DodgeAnimationParameters;
 import net.foxyas.changedaddon.compatibility.ChangedAddonModCompatEvents;
-import net.foxyas.changedaddon.effect.particles.EntityLinkedThunderParticleOptions;
 import net.foxyas.changedaddon.effect.particles.ThunderParticleOptions;
+import net.foxyas.changedaddon.entity.ai.goals.EntitySpeakGoal;
 import net.foxyas.changedaddon.entity.ai.goals.IAbilityGoal;
 import net.foxyas.changedaddon.entity.ai.goals.exp9.*;
 import net.foxyas.changedaddon.entity.ai.goals.generic.ExtinguishFireNearbyGoal;
@@ -37,6 +37,7 @@ import net.ltxprogrammer.changed.util.EntityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -63,6 +64,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.valueproviders.UniformFloat;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -72,6 +74,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
@@ -79,6 +83,7 @@ import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -87,6 +92,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.network.NetworkHooks;
 import net.minecraftforge.network.PlayMessages;
@@ -95,6 +102,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 @SuppressWarnings("resource")
 public class Experiment009BossEntity extends Experiment009Entity implements IExp9Logic {
@@ -133,9 +141,10 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
 
     public final BurstAbilityHandle<Experiment009BossEntity> burstAbilityHandle;
 
+    public EntitySpeakGoal<Experiment009BossEntity> speakGoal;
+
     public Experiment009BossEntity(PlayMessages.SpawnEntity ignoredPacket, Level world) {
         this(ChangedAddonEntities.EXPERIMENT_009_BOSS.get(), world);
-        tick();
     }
 
     public Experiment009BossEntity(EntityType<Experiment009BossEntity> type, Level world) {
@@ -151,6 +160,29 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                 .onEvasiveBurst(this::onEvasiveBurst)
                 .build();
         registerDynamicPhaseGoals();
+    }
+
+    /**
+     * How long (in ticks) the rain lasts after the boss spawns. 6000 ticks = 5 minutes.
+     */
+    private static final int SPAWN_RAIN_DURATION = 6000;
+
+    /**
+     * Called once when the boss is freshly spawned (spawn egg, /summon, spawners), never when it is loaded back
+     * from a save, so reloading the world will not restart the rain.
+     */
+    @Override
+    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor levelAccessor, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
+        SpawnGroupData data = super.finalizeSpawn(levelAccessor, difficulty, reason, spawnData, dataTag);
+        this.startSpawnRain(levelAccessor.getLevel());
+        return data;
+    }
+
+    protected void startSpawnRain(@NotNull ServerLevel serverLevel) {
+        // Dimensions without weather (Nether, End) ignore this, and the rain is only started if it isn't already going.
+        if (!serverLevel.dimensionType().hasSkyLight() || serverLevel.isRaining()) return;
+        // setWeatherParameters(clearTime, weatherTime, raining, thundering)
+        serverLevel.setWeatherParameters(0, SPAWN_RAIN_DURATION, true, true);
     }
 
     // ==========================================
@@ -225,6 +257,27 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                 10));
         this.passiveSelector.addGoal(20, new ElectrifyNearbyWaterGoal(this, UniformFloat.of(2, 6)));
         this.passiveSelector.addGoal(10, new LatexPullEntityGoal(this, 32, 1));
+
+
+        // Created once, so phase changes keep the lines already said
+        if (this.speakGoal == null) {
+            // Create a Map of ID keys to Components
+            Map<String, Component> chats = new LinkedHashMap<>();
+            for (int i = 0; i < 17; i++) {
+                chats.putIfAbsent("lore.chat.number." + i, Component.translatable("entity_dialogues.changed_addon.exp9.chat.generic." + i));
+            }
+
+            // Instantiate and save reference to the goal
+            this.speakGoal = new EntitySpeakGoal<>(this, chats, 200, 0.4, false, "chatHandle") {
+                @Override
+                public void start() {
+                    super.start();
+                    this.setChanceMul(1);
+                }
+            };
+        }
+
+        this.passiveSelector.addGoal(3, speakGoal);
     }
 
     @Override
@@ -405,6 +458,12 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
     }
 
     @Override
+    public void triggerOnHurtReactiveGoals(@NotNull DamageSource pDamageSource, float pDamageAmount) {
+        super.triggerOnHurtReactiveGoals(pDamageSource, pDamageAmount);
+        if (speakGoal != null) speakGoal.setChanceMul(speakGoal.getChanceMul() + 0.1);
+    }
+
+    @Override
     public MutableComponent getEntityChat(Component message) {
         return Component.translatable("chat.type.text", this.getDisplayName(), message);
     }
@@ -496,6 +555,12 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
 
     @Override
     protected void actuallyHurt(@NotNull DamageSource pDamageSource, float pDamageAmount) {
+        if (pDamageSource.getEntity() instanceof LivingEntity livingEntity && this.isCastingAttack()) {
+            float bonus = Math.min(4.0F, Mth.randomBetween(this.getRandom(), 1.0F, 4.001F)); // 0.001f added to make 4 value inclusive.
+            pDamageAmount *= 1 + bonus;
+            FoxyasUtil.repairArmor(livingEntity, (int) (pDamageAmount * 0.05f), stack -> stack.getDamageValue() >= stack.getMaxDamage() * 0.5f);
+        }
+
         super.actuallyHurt(pDamageSource, pDamageAmount);
 
         float currentHealth = this.getHealth();
@@ -544,6 +609,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         if (tag.contains("maxCastingTicks"))
             this.setMaxCastingTicks(tag.getInt("maxCastingTicks"));
         this.angerManagement.load(tag);
+        if (speakGoal != null) this.speakGoal.loadData(tag);
     }
 
     @Override
@@ -561,6 +627,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         tag.putInt("castingAttackTicks", this.getCastingTicks());
         tag.putInt("maxCastingTicks", this.getMaxCastingTicks());
         this.angerManagement.save(tag);
+        if (speakGoal != null) this.speakGoal.saveData(tag);
     }
 
     @Override
@@ -652,13 +719,28 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
             }
         }
 
+        for (LightningBolt bolt : this.level.getEntitiesOfClass(LightningBolt.class, this.getBoundingBox().inflate(16), lb -> !lb.isRemoved())) {
+            bolt.setVisualOnly(true);
+            bolt.setDamage(0);
+        }
+
         if (damageSource.getEntity() instanceof LivingEntity living) {
             FoxyasUtil.repairAllItems(living, 1000);
 
             if (living instanceof ServerPlayer serverPlayer) {
                 int value = serverPlayer.getStats().getValue(Stats.ENTITY_KILLED.get(this.getType()));
-                if (value > 3) {
-                    this.speak(Component.translatable("entity_dialogues.changed_addon.exp9.dead", value).withStyle(ChatFormatting.DARK_AQUA), serverPlayer);
+                MutableComponent translatable;
+
+                if (value == 20) {
+                    translatable = Component.translatable("entity_dialogues.changed_addon.exp9.death.normal.text.type2", value);
+                } else if (value == 3) {
+                    translatable = Component.translatable("entity_dialogues.changed_addon.exp9.death.normal.text.type1", value);
+                } else {
+                    translatable = null;
+                }
+
+                if (translatable != null) {
+                    this.speak(translatable.withStyle(ChatFormatting.DARK_AQUA), serverPlayer);
                 }
             }
         }
@@ -681,10 +763,11 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
             }
         }
 
-        if (shouldBleed) {
+        if (isBleeding()) {
             if (this.computeHealthRatio() / PHASE_3_HEALTH_RATIO > 0.25f) {
                 if (this.tickCount % 20 == 0) {
                     spawnThunderBoltsSpark(20, 2.5f, 4, true, 2, 10f, 0.25f);
+                    this.playSound(ChangedSounds.TSC_WEAPON_SHOCK.get(), 1f, 0.5f);
                 }
             }
 
@@ -692,7 +775,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                 float minHealthThreshold = this.getMaxHealthForCurrentPhase() * 0.25f;
 
                 if (this.getHealth() > minHealthThreshold) {
-                    float newHealth = Math.max(minHealthThreshold, this.getHealth() - 0.25f);
+                    float newHealth = Math.max(minHealthThreshold, this.getHealth() - 2.5f);
                     this.setHealth(newHealth);
                 }
             }
@@ -709,6 +792,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                     if (this.shouldBleed) {
                         ParticlesUtil.sendParticles(this.level(), ParticleTypes.ELECTRIC_SPARK, spawnPos, 0.2f, 0.2f, 0.2f, 3, 0.01f);
                         ParticlesUtil.sendParticles(this.level(), ChangedAddonParticleTypes.thunderSpark(1), spawnPos, 0.2f, 0.2f, 0.2f, 2, 0.05f);
+                        this.playSound(ChangedSounds.TSC_WEAPON_SHOCK.get(), 1f, 0.5f);
                     } else {
                         if (randomSource.nextFloat() < 0.20f) {
                             ParticlesUtil.sendParticles(this.level(), ParticleTypes.ELECTRIC_SPARK, spawnPos, 0.15f, 0.15f, 0.15f, 2, 0.01f);
@@ -731,9 +815,83 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
             }
         }
 
-        updateSpeed();
         float speed = (float) this.getAttributeValue(ForgeMod.SWIM_SPEED.get()) * 0.35f;
         this.crawlingSystem(speed);
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+
+        if (this.getDeltaMovement().y < -1.3d) {
+            var collisionContext = CollisionContext.of(this);
+            var checkBounding = this.getBoundingBox().move(0.0, -2.0, 0.0);
+            boolean nearGround = BlockPos.betweenClosedStream(checkBounding).anyMatch(blockPos -> {
+                BlockState state = this.level().getBlockState(blockPos);
+                return !state.getCollisionShape(this.level(), blockPos, collisionContext).isEmpty();
+            });
+
+            if (nearGround) {
+                var deltaMovement = this.getDeltaMovement();
+                double dy = deltaMovement.y;
+
+                dy = Math.min(
+                        dy + 1.8d,
+                        Math.max(dy, 0.5d)
+                );
+
+                this.setDeltaMovement(new Vec3(deltaMovement.x, dy, deltaMovement.z));
+                this.fallDistance *= 0.1f;
+
+                if (this.level() instanceof ServerLevel serverLevel) {
+                    spawnSoftLandingEffect(serverLevel);
+                }
+            }
+        }
+    }
+
+    /** A small thunder bolt from the boss down to the floor, plus a quiet impact sound. */
+    private void spawnSoftLandingEffect(ServerLevel level) {
+        double groundY = findGroundY();
+        double x = this.getX();
+        double z = this.getZ();
+
+        ThunderParticleOptions bolt = ChangedAddonParticleTypes.thunderBolt(
+                100,
+                true,
+                true,
+                4,
+                new Vector3f(0.3f, 0.3f, 0.3f),
+                new Vector3f(1.0f, 1.0f, 1.0f),
+                20,
+                4.0f);
+
+        // Same convention as your spawnThunderParticle(): the position is where the bolt starts,
+        // and with count 0 the "offset" (xd, yd, zd) is where it ends.
+        level.sendParticles(
+                bolt,
+                x, this.getY() + 1.5D, z,
+                0,
+                x, groundY, z,
+                1.0
+        );
+
+        level.playSound(null, x, groundY, z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 0.4F, 1.8F);
+    }
+
+    /**
+     * Top of the first solid block under the boss (searches 5 blocks down).
+     */
+    private double findGroundY() {
+        BlockPos.MutableBlockPos pos = this.blockPosition().mutable();
+        for (int i = 0; i < 5; i++) {
+            VoxelShape shape = this.level().getBlockState(pos).getCollisionShape(this.level(), pos);
+            if (!shape.isEmpty()) {
+                return pos.getY() + shape.max(Direction.Axis.Y);
+            }
+            pos.move(Direction.DOWN);
+        }
+        return this.getY() - 2.0D;
     }
 
     @Override
@@ -780,7 +938,13 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         increaseAngerAt(player, 30, true);
 
         if (getActiveAnger(true) >= 60) {
-            player.hurt(this.damageSources().mobAttack(this), (float) (this.getAttributeValue(Attributes.ATTACK_DAMAGE) * 2f));
+            if (player.hurt(this.damageSources().mobAttack(this), (float) (this.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.75f))) {
+                Vec3 pushVec = player.position().subtract(this.position()).normalize();
+                spawnThunderBolt(player.getEyePosition(), 8f);
+                FoxyasUtil.repairAllItems(player, 125);
+
+                player.knockback(20, pushVec.x, pushVec.z);
+            }
             translatableComponent = Component.translatable("entity_dialogues.changed_addon.exp9.pat.damage_after_warn");
         }
         MutableComponent entityChat = Component.translatable("chat.type.text", this.getDisplayName(), translatableComponent);
@@ -999,11 +1163,18 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
     }
 
     public void refreshPhaseAIGoals() {
-        this.goalSelector.removeAllGoals(goal -> goal instanceof IAbilityGoal);
-        this.passiveSelector.removeAllGoals(goal -> true);
+        stopAndRemove(this.goalSelector, goal -> goal instanceof IAbilityGoal);
+        stopAndRemove(this.passiveSelector, goal -> true);
 
         this.addAbilitiesGoals();
         this.addPassiveGoals();
+    }
+
+    private static void stopAndRemove(GoalSelector selector, Predicate<Goal> filter) {
+        selector.getAvailableGoals().stream()
+                .filter(wrapped -> filter.test(wrapped.getGoal()))
+                .forEach(WrappedGoal::stop); // only invokes goal.stop() if it was running
+        selector.removeAllGoals(filter);
     }
 
     protected void initPhaseGoals() {
@@ -1011,6 +1182,11 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                 Pair.of(15, new ThunderDashAttackGoal(this, UniformInt.of(200, 500))),
                 Pair.of(15, new ThunderDiveGoal(this, UniformInt.of(60, 100), 1.5f, 6f, 1f, 0.5f, 4)),
                 Pair.of(5, new TeleportRandomlyGoal(this, UniformInt.of(160, 300), 12.0D)),
+                Pair.of(5, new ElectricBoltVolleyGoal(this,
+                        UniformInt.of(160, 260),
+                        UniformInt.of(1, 6),
+                        UniformInt.of(100, 125),
+                        UniformFloat.of(7, 10))),
                 Pair.of(10, new AoEThunderStrikeGoal(
                         this,
                         UniformInt.of(80, 120),
@@ -1020,26 +1196,32 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         ));
 
         phaseGoals.put(Exp9Phase.PHASE2, List.of(
-                Pair.of(10, new ThunderDashAttackGoal(this, UniformInt.of(300, 700))),
-                Pair.of(15, new SummonLightningGoal(this,
-                        UniformInt.of(120, 240),
-                        UniformInt.of(2, 4),
-                        UniformInt.of(80, 160),
-                        UniformInt.of(80, 100),
-                        UniformFloat.of(5, 12))),
-                Pair.of(15, new StaticDischargeGoal(this,
-                        UniformInt.of(75, 125),
-                        4,
-                        UniformInt.of(40, 80),
-                        8,
-                        UniformFloat.of(4, 8))),
-                Pair.of(5, new TeleportRandomlyGoal(this, UniformInt.of(120, 240), 16.0D)),
-                Pair.of(10, new AoEThunderStrikeGoal(
-                        this,
-                        UniformInt.of(80, 120),
-                        UniformInt.of(4, 8),
-                        1.5f,
-                        UniformInt.of(120, 200))))
+                        Pair.of(10, new ThunderDashAttackGoal(this, UniformInt.of(300, 700))),
+                        Pair.of(5, new ThunderDominoGoal(this,
+                                UniformInt.of(160, 260),
+                                UniformInt.of(1, 6),
+                                UniformInt.of(40, 100),
+                                UniformFloat.of(7, 10),
+                                0.25f)
+                        ),
+//                        Pair.of(5, new ElectricBoltVolleyGoal(this,
+//                                UniformInt.of(160, 260),
+//                                UniformInt.of(1, 6),
+//                                UniformInt.of(40, 100),
+//                                UniformFloat.of(7, 10))),
+                        Pair.of(15, new StaticDischargeGoal(this,
+                                UniformInt.of(75, 125),
+                                4,
+                                UniformInt.of(40, 80),
+                                8,
+                                UniformFloat.of(4, 8))),
+                        Pair.of(5, new TeleportRandomlyGoal(this, UniformInt.of(120, 240), 16.0D)),
+                        Pair.of(10, new AoEThunderStrikeGoal(
+                                this,
+                                UniformInt.of(80, 120),
+                                UniformInt.of(4, 8),
+                                1.5f,
+                                UniformInt.of(120, 200))))
         );
 
         phaseGoals.put(Exp9Phase.PHASE3, List.of(
@@ -1052,11 +1234,13 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
                                 0.5f,
                                 4)),
                         Pair.of(5, new TeleportRandomlyGoal(this, UniformInt.of(80, 160), 20.0D)),
-                        Pair.of(15, new LightningComboAttackGoal(this,
-                                UniformInt.of(100, 140),
-                                UniformInt.of(4, 8),
-                                UniformInt.of(20, 40),
-                                UniformFloat.of(8, 12))),
+                        Pair.of(5, new ThunderDominoGoal(this,
+                                UniformInt.of(160, 260),
+                                UniformInt.of(1, 6),
+                                UniformInt.of(40, 100),
+                                UniformFloat.of(7, 10),
+                                0.25f)
+                        ),
                         Pair.of(15, new AoEThunderStrikeGoal(
                                 this,
                                 UniformInt.of(80, 120),
@@ -1237,7 +1421,8 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
 
         return switch (getPhase()) {
             case PHASE1 -> MathUtils.calculateProgress(currentHealth, maxHealth * PHASE_2_HEALTH_RATIO, maxHealth);
-            case PHASE2 -> MathUtils.calculateProgress(currentHealth, maxHealth * PHASE_3_HEALTH_RATIO, maxHealth * PHASE_2_HEALTH_RATIO);
+            case PHASE2 ->
+                    MathUtils.calculateProgress(currentHealth, maxHealth * PHASE_3_HEALTH_RATIO, maxHealth * PHASE_2_HEALTH_RATIO);
             default -> MathUtils.calculateProgress(currentHealth, 0.0f, maxHealth * PHASE_3_HEALTH_RATIO);
         };
     }
@@ -1291,117 +1476,12 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         }
     }
 
-    private void spawnThunderParticle() {
-        if (!(this.level() instanceof ServerLevel serverLevel)) return;
-
-        ThunderParticleOptions particleOptions = ChangedAddonParticleTypes
-                .thunderBolt(100,
-                        true,
-                        true,
-                        4,
-                        new Vector3f(0.3f, 0.3f, 0.3f),
-                        new Vector3f(1.0f, 1.0f, 1.0f),
-                        20,
-                        4.0f);
-        serverLevel.sendParticles(
-                particleOptions,
-                getX(), getY() + serverLevel.getMaxBuildHeight(), getZ(),
-                0,
-                getX(), getY(), getZ(),
-                1.0
-        );
-    }
 
     private void knockBackAndDoThunderBolt() {
         spawnThunderParticle();
         playSound(SoundEvents.LIGHTNING_BOLT_THUNDER, 4, 1);
         this.knockbackNearbyEntities(this, 2.5f);
         spawnThunderBoltsSpark(10, 16, 8, true, 2, 100f, 1f);
-    }
-
-    public void spawnThunderBoltsSpark(double radius, int amountOfPositions, float speed, float size) {
-        spawnThunderBoltsSpark(10, radius, amountOfPositions, false, 0, speed, size);
-    }
-
-    public void spawnThunderBoltsSpark(int particleAge, double radius, int amountOfPositions, float speed, float size) {
-        spawnThunderBoltsSpark(particleAge, radius, amountOfPositions, false, 0, speed, size);
-    }
-
-    public void spawnThunderBoltsSpark(int particleAge, double radius, int amountOfPositions, boolean shakyBody, int bodyShakeFrequency, float speed, float size) {
-        if (!(this.level() instanceof ServerLevel serverLevel)) return;
-
-        double startX = this.getX();
-        float startYOffset = this.getBbHeight() / 2.0f;
-        double startY = this.getY() + startYOffset;
-        double startZ = this.getZ();
-
-        for (int i = 0; i < amountOfPositions; i++) {
-            double offsetX = (this.getRandom().nextDouble() * 2.0 - 1.0) * radius;
-            double offsetY = (this.getRandom().nextDouble() * 2.0 - 1.0) * radius;
-            double offsetZ = (this.getRandom().nextDouble() * 2.0 - 1.0) * radius;
-
-            EntityLinkedThunderParticleOptions particleOptions = ChangedAddonParticleTypes.thunderBoltLinkedTo(
-                    this,
-                    true,
-                    new Vector3f(0, startYOffset, 0),
-                    speed,
-                    false,
-                    shakyBody, bodyShakeFrequency,
-                    new Vector3f(0.3f, 0.3f, 0.3f),
-                    new Vector3f(1.0f, 1.0f, 1.0f),
-                    particleAge,
-                    size
-            );
-
-            serverLevel.sendParticles(
-                    particleOptions,
-                    startX, startY, startZ,
-                    0,
-                    offsetX, offsetY, offsetZ,
-                    1.0
-            );
-        }
-    }
-
-    public boolean spawnThunderBoltsSparkNearbyEntities(int particleAge, double pushRadius, boolean shakyBody, int bodyShakeFrequency, float speed, float size) {
-        if (!(this.level() instanceof ServerLevel serverLevel)) return false;
-
-        double startX = this.getX();
-        float startYOffset = this.getBbHeight() / 2.0f;
-        double startY = this.getY() + startYOffset;
-        double startZ = this.getZ();
-
-        AABB pushBox = this.getBoundingBox().inflate(pushRadius);
-        List<LivingEntity> entities = serverLevel.getEntitiesOfClass(LivingEntity.class, pushBox, e -> !e.is(this) && e.isAlive() && (!e.isSpectator() && e.isPickable()));
-
-        for (LivingEntity entity : entities) {
-            double offsetX = entity.getEyePosition().x();
-            double offsetY = entity.getEyePosition().y();
-            double offsetZ = entity.getEyePosition().z();
-
-            EntityLinkedThunderParticleOptions particleOptions = ChangedAddonParticleTypes.thunderBoltLinkedTo(
-                    this,
-                    false,
-                    new Vector3f(0, startYOffset, 0),
-                    speed,
-                    false,
-                    shakyBody, bodyShakeFrequency,
-                    new Vector3f(0.3f, 0.3f, 0.3f),
-                    new Vector3f(1.0f, 1.0f, 1.0f),
-                    particleAge,
-                    size
-            );
-
-            serverLevel.sendParticles(
-                    particleOptions,
-                    startX, startY, startZ,
-                    0,
-                    offsetX, offsetY, offsetZ,
-                    1.0
-            );
-        }
-
-        return !entities.isEmpty();
     }
 
     public void knockbackAndDoThunderStorm() {
@@ -1417,42 +1497,6 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         this.knockbackNearbyEntities(this, 5f);
     }
 
-    public static void spawnThunderCircle(LivingEntity livingEntity, ServerLevel level, BlockPos center, float radius, int bolts) {
-        float angle, x, z;
-        int minY = livingEntity.getBlockY() - 5;
-        int maxY = livingEntity.getBlockY() + 5;
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-
-        for (int i = 0; i < bolts; i++) {
-            angle = (2 * Mth.PI * i) / bolts;
-            x = center.getX() + 0.5f + radius * Mth.cos(angle);
-            z = center.getZ() + 0.5f + radius * Mth.sin(angle);
-
-            int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) x, (int) z);
-
-            if (surfaceY >= minY && surfaceY <= maxY) {
-                pos.set((int) x, surfaceY, (int) z);
-            } else {
-                pos.set((int) x, minY, (int) z);
-                for (int y = minY; y < maxY; y++) {
-                    pos.setY(y);
-                    if (level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above())) {
-                        break;
-                    }
-                }
-            }
-
-            LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
-            if (!(bolt instanceof IDynamicThunderBolt dynamicThunderBolt))
-                continue;
-
-            bolt.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-            bolt.setVisualOnly(false);
-            bolt.setDamage(2f);
-            dynamicThunderBolt.setMaySpawnFire(false);
-            level.addFreshEntity(bolt);
-        }
-    }
 
     protected void knockbackNearbyEntities(LivingEntity source) {
         this.knockbackNearbyEntities(source, 5, Vec3.ZERO);
@@ -1555,7 +1599,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         applyModifierIfAbsent(this, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE_MODIFER_UUID, "KnockbackResistanceMultiplier", 0.5f);
     }
 
-    private void applyModifierIfAbsent(LivingEntity entity, Attribute attribute, String uuid, String name, double value) {
+    protected void applyModifierIfAbsent(LivingEntity entity, Attribute attribute, String uuid, String name, double value) {
         AttributeInstance attributeInstance = entity.getAttribute(attribute);
         if (attributeInstance == null) return;
 
@@ -1565,40 +1609,14 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         }
     }
 
-    public void spawnThunderBolt(BlockPos pos) {
-        LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(this.level);
-        if (lightning == null) return;
-
-        lightning.moveTo(pos.getX(), pos.getY(), pos.getZ());
-        lightning.setCause(null);
-        lightning.setDamage(6f);
-        this.level.addFreshEntity(lightning);
-        ParticlesUtil.sendParticles(this.level(), ParticleTypes.ELECTRIC_SPARK, pos, 0.3f, 0.5f, 0.3f, 5, 1f);
+    @Override
+    public void crawlingSystem(float speed) {
+        updateCrawlingSpeed();
+        IExp9Logic.super.crawlingSystem(speed);
     }
 
-    public void spawnVisualThunderBolt(Vec3 pos) {
-        LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(this.level);
-        if (lightning == null) return;
-
-        lightning.moveTo(pos.x(), pos.y(), pos.z());
-        lightning.setCause(null);
-        lightning.setVisualOnly(true);
-        this.level.addFreshEntity(lightning);
-        ParticlesUtil.sendParticles(this.level(), ParticleTypes.ELECTRIC_SPARK, pos, 0.3f, 0.5f, 0.3f, 5, 1f);
-    }
-
-    public void spawnThunderBolt(Vec3 pos) {
-        LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(this.level);
-        if (lightning == null) return;
-
-        lightning.moveTo(pos.x(), pos.y(), pos.z());
-        lightning.setCause(null);
-        this.level.addFreshEntity(lightning);
-        ParticlesUtil.sendParticles(this.level(), ParticleTypes.ELECTRIC_SPARK, pos, 0.3f, 0.5f, 0.3f, 5, 1f);
-    }
-
-    public void updateSpeed() {
-        AttributeModifier attributeModifier = new AttributeModifier(UUID.fromString("10-0-0-0-0"), "Speed", -0.4, AttributeModifier.Operation.MULTIPLY_BASE);
+    public void updateCrawlingSpeed() {
+        AttributeModifier attributeModifier = new AttributeModifier(UUID.fromString("10-0-0-0-0"), "Crawling Speed", -0.4, AttributeModifier.Operation.MULTIPLY_BASE);
         AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (attributeInstance == null) return;
         if (isVisuallyCrawling()) {
@@ -1610,7 +1628,7 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
         }
     }
 
-    private void applyRageBuff() {
+    protected void applyRageBuff() {
         MobEffectInstance thisEffect = this.getEffect(MobEffects.DAMAGE_BOOST);
         MobEffectInstance mobEffectInstance;
         if (thisEffect != null) {
@@ -1645,5 +1663,42 @@ public class Experiment009BossEntity extends Experiment009Entity implements IExp
 
     public static boolean shouldAlwaysDamageEntity(LivingEntity target) {
         return !(target instanceof Player);
+    }
+
+    public static void spawnThunderCircle(LivingEntity livingEntity, ServerLevel level, BlockPos center, float radius, int bolts) {
+        float angle, x, z;
+        int minY = livingEntity.getBlockY() - 5;
+        int maxY = livingEntity.getBlockY() + 5;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+
+        for (int i = 0; i < bolts; i++) {
+            angle = (2 * Mth.PI * i) / bolts;
+            x = center.getX() + 0.5f + radius * Mth.cos(angle);
+            z = center.getZ() + 0.5f + radius * Mth.sin(angle);
+
+            int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) x, (int) z);
+
+            if (surfaceY >= minY && surfaceY <= maxY) {
+                pos.set((int) x, surfaceY, (int) z);
+            } else {
+                pos.set((int) x, minY, (int) z);
+                for (int y = minY; y < maxY; y++) {
+                    pos.setY(y);
+                    if (level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above())) {
+                        break;
+                    }
+                }
+            }
+
+            LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+            if (!(bolt instanceof IDynamicThunderBolt dynamicThunderBolt))
+                continue;
+
+            bolt.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            bolt.setVisualOnly(false);
+            bolt.setDamage(2f);
+            dynamicThunderBolt.setMaySpawnFire(false);
+            level.addFreshEntity(bolt);
+        }
     }
 }

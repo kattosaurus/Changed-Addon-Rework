@@ -638,6 +638,14 @@ public class ChangedAddonEntities {
                     .setCustomClientFactory(ReynEntity::new)
                     .sized(0.7f, 1.93f), false);
 
+    public static final RegistryObject<EntityType<PhoenixFoxHybridEntity>> PHOENIX_FOX_HYBRID = registerOrganicChangedEntity("phoenix_fox_hybrid",
+            EntityType.Builder.<PhoenixFoxHybridEntity>of(PhoenixFoxHybridEntity::new, MobCategory.MONSTER)
+                    .setShouldReceiveVelocityUpdates(true)
+                    .setTrackingRange(64)
+                    .setUpdateInterval(3)
+                    .setCustomClientFactory(PhoenixFoxHybridEntity::new)
+                    .sized(0.7f, 1.93f));
+
     public static final RegistryObject<EntityType<PinkCyanSkunkEntity>> PINK_CYAN_SKUNK = registerOrganicChangedEntity("pink_cyan_skunk",
             EntityType.Builder.of(PinkCyanSkunkEntity::new, MobCategory.MONSTER)
                     .clientTrackingRange(10)
@@ -749,6 +757,7 @@ public class ChangedAddonEntities {
         event.put(BOREALIS_MALE.get(), BorealisMaleEntity.createAttributes().build());
         event.put(BOREALIS_FEMALE.get(), BorealisFemaleEntity.createAttributes().build());
         event.put(PINK_CYAN_SKUNK.get(), PinkCyanSkunkEntity.createLatexAttributes().build());
+        event.put(PHOENIX_FOX_HYBRID.get(), PhoenixFoxHybridEntity.createLatexAttributes().build());
         event.put(LATEX_WIND_CAT_FEMALE.get(), LatexWindCatFemaleEntity.createLatexAttributes().build());
         event.put(LATEX_WIND_CAT_MALE.get(), LatexWindCatMaleEntity.createLatexAttributes().build());
         event.put(LATEX_WHITE_SNOW_LEOPARD_MALE.get(), LatexWhiteSnowLeopardMale.createLatexAttributes().build());

@@ -1,0 +1,35 @@
+{
+  "parent": "changed_addon:latex_insulator",
+  "criteria": {
+    "step_into": {
+      "conditions": {
+        "context": "step_into",
+        "transfur": {
+          "entity_type_tag": "changed:latexes"
+        }
+      },
+      "trigger": "changed_addon:touch_latex_insulator"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.latex_insulator_damage.descr"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "changed_addon:latex_insulator"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.latex_insulator_damage.title"
+    }
+  },
+  "requirements": [
+    [
+      "step_into"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
