@@ -22,6 +22,18 @@
       "type": "changed:unlock_active_ability",
       "ability": "changed:grab_entity",
       "level": 0
+    },
+    {
+      "type": "changed:enable_feature",
+      "feature": "changed:flight"
+    },
+    {
+      "type": "changed:enable_feature",
+      "feature": "changed:flight/unlimited_stamina"
+    },
+    {
+      "type": "changed:enable_feature",
+      "feature": "changed:flight/passive_glide"
     }
   ],
   "descriptionId": "",

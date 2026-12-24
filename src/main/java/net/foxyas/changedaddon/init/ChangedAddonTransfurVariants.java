@@ -491,10 +491,7 @@ public class ChangedAddonTransfurVariants {
                     .addAbility(ChangedAddonAbilities.TOGGLE_FIRE_ASPECT_ABILITY)
                     .addAbility(ChangedAbilities.TOGGLE_NIGHT_VISION)
                     .addAbility(ChangedAbilities.GRAB_ENTITY_ABILITY)
-                    .glide()
-                    // 0.16: glide() only grants gliding, real flight needs these features
-                    .addVariantFeature(ChangedVariantFeatures.FLIGHT, 1)
-                    .addVariantFeature(ChangedVariantFeatures.FLIGHT_UNLIMITED_STAMINA, 1)
+                    // flight is granted by this form's ability node (see AbilityNodeProviderImpl)
                     .nightVision());
 
     // ======================================================== Experiments ======================================================== //

@@ -77,7 +77,6 @@
     "mods.changed.LatexTypeMixin",
     "mods.changed.ProcessTransfurMixin",
     "mods.changed.TransfurVariantMixin",
-    "mods.changed.WhiteLatexTransportInterfaceMixin",
     "mods.mekanism.LuminarCrystalLargeMixin",
     "mods.mekanism.LuminarCrystalSmallMixin",
     "network.ServerGamePacketListenerMixin",
