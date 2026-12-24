@@ -1,0 +1,17 @@
+{
+  "flavorCompletedId": "ability.tree.changed_addon.phoenix_fox_hybrid_passives.flavor.completed",
+  "flavorId": "ability.tree.changed_addon.phoenix_fox_hybrid_passives.flavor",
+  "hidden": false,
+  "pointEvents": [
+    {
+      "type": "changed:time_as_variant",
+      "reward": 1,
+      "ticks": 1200
+    }
+  ],
+  "pointsPerLevel": 1,
+  "titleId": "ability.tree.changed_addon.phoenix_fox_hybrid_passives",
+  "variants": [
+    "changed_addon:form_phoenix_fox_hybrid"
+  ]
+}
